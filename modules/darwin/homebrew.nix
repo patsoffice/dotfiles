@@ -40,12 +40,12 @@
       "minijinja-cli"
       "mise"
       "oha"
+      "opentofu"
       "openvpn"
       "pgloader"
       "postgresql@17"
       "rustup"
       "syncthing"
-      "terraform"
       "wireguard-tools"
     ];
 

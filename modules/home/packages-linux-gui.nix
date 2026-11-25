@@ -13,10 +13,10 @@
     # default schedule (weekly).
     update.auto.enable = true;
     packages = [
-      # iMessage client. Not in nixpkgs (only bluebubbles is, and that one
-      # still needs a Mac running the BlueBubbles server), so it comes from
-      # Flathub instead. nix-flatpak defaults the remote to flathub.
-      "app.openbubbles.OpenBubbles"
+      # Official BlueBubbles desktop client, pointed at the Mac running the
+      # BlueBubbles server (bubbles). From Flathub; nix-flatpak defaults
+      # the remote to flathub.
+      "app.bluebubbles.BlueBubbles"
       # Eden (Nintendo Switch emulator, Yuzu successor). The nixpkgs
       # packaging PR (#406630) was closed unmerged, so it comes from
       # Flathub instead: flatpak install flathub dev.eden_emu.eden
