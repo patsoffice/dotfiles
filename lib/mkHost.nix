@@ -73,6 +73,12 @@ let
     muse-acp = final.callPackage ../packages/muse-acp.nix { };
   };
 
+  # Overlay: exposes pkgs.agent-memory (per-repo Basic Memory store shared
+  # by Muse Code and Claude Code over MCP)
+  agentMemoryOverlay = final: prev: {
+    agent-memory = final.callPackage ../packages/agent-memory.nix { };
+  };
+
   # Overlay: exposes pkgs.photocraft / pkgs.pdfcraft (storytold's Rust
   # photo and PDF editors) and pkgs.solidcraft (Tangency Labs' Rust
   # parametric CAD) from their pre-built binary releases. Linux
@@ -148,6 +154,7 @@ let
     beadsOverlay
     museCodeOverlay
     museAcpOverlay
+    agentMemoryOverlay
     (craftOverlay system)
     ultimarcOverlay
     qtpyUltimarcOverlay
@@ -171,6 +178,7 @@ let
     ../modules/home/packages-dev.nix
     ../modules/home/wezterm.nix
     ../modules/home/zed.nix
+    ../modules/home/agents.nix
   ];
 
   # Linux workstation GUI packages

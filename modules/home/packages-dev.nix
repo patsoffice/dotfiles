@@ -81,6 +81,7 @@
     ]
     ++ [
       # ── LLM Tools ──────────────────────────────────────────────────────
+      agent-memory # per-repo Basic Memory store shared by muse + claude
       muse-acp # ACP adapter bridging `muse` into Zed/JetBrains
       muse-code # Meta's terminal coding agent (`muse`)
       sak

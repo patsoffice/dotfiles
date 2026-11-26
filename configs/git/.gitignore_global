@@ -10,3 +10,7 @@
 **/.beads/*.db.*
 **/.beads/.beads.db.schema-migration-*
 **/.beads/.br_recovery/
+
+# agent-memory: per-repo Basic Memory notes shared by Muse Code and Claude
+# Code. Personal working memory, never committed.
+**/.agent-memory/
