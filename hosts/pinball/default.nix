@@ -54,6 +54,7 @@
   environment.systemPackages = [
     pkgs.dash
     pkgs.lgtvremote-cli
+    pkgs.muse-code
     pkgs.vpinfe
   ];
 
