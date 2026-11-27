@@ -62,93 +62,203 @@
 
   wayland.windowManager.hyprland = {
     enable = true;
+    # Hyprland 0.57 only reads hyprland.lua — if that file exists,
+    # hyprland.conf is ignored entirely. So this must stay on the lua
+    # backend: each settings attribute maps to an `hl.<name>(...)` call
+    # (lists emit one call per element), plain option groups nest under
+    # `config`, and anything hyphenated in hyprlang (exec-once, $mod)
+    # uses the native Lua API instead.
+    configType = "lua";
 
     settings = {
-      debug.disable_logs = false;
+      # Plain option groups render as one `hl.config({...})` call.
+      config = {
+        debug.disable_logs = false;
 
-      # Hide the cursor when idle — this is a cabinet, not a desktop.
-      cursor = {
-        inactive_timeout = 5;
-        hide_on_key_press = true;
+        # Hide the cursor when idle — this is a cabinet, not a desktop.
+        cursor = {
+          inactive_timeout = 5;
+          hide_on_key_press = true;
+        };
+
+        # No focus-follows-mouse so mouse drift between displays can't
+        # steal focus from the playfield.
+        input = {
+          follow_mouse = 0;
+        };
       };
 
-      # NVIDIA-friendly env vars.
+      # NVIDIA-friendly env vars. `_args` renders a multi-argument call:
+      # `hl.env("NAME", "value")`.
       env = [
-        "LIBVA_DRIVER_NAME,nvidia"
-        "XDG_SESSION_TYPE,wayland"
-        "GBM_BACKEND,nvidia-drm"
-        "__GLX_VENDOR_LIBRARY_NAME,nvidia"
-        "WLR_NO_HARDWARE_CURSORS,1"
+        {
+          _args = [
+            "LIBVA_DRIVER_NAME"
+            "nvidia"
+          ];
+        }
+        {
+          _args = [
+            "XDG_SESSION_TYPE"
+            "wayland"
+          ];
+        }
+        {
+          _args = [
+            "GBM_BACKEND"
+            "nvidia-drm"
+          ];
+        }
+        {
+          _args = [
+            "__GLX_VENDOR_LIBRARY_NAME"
+            "nvidia"
+          ];
+        }
+        {
+          _args = [
+            "WLR_NO_HARDWARE_CURSORS"
+            "1"
+          ];
+        }
       ];
 
       # Display layout, left to right: HDMI-A-1 (4K playfield), DP-1
       # (backglass), DP-2 (DMD).
       monitor = [
-        "HDMI-A-1,3840x2160@119.88,0x0,1"
-        "DP-1,1920x1080@60,3840x0,1"
-        "DP-2,1920x1080@60,5760x0,1"
+        {
+          output = "HDMI-A-1";
+          mode = "3840x2160@119.88";
+          position = "0x0";
+          scale = 1;
+        }
+        {
+          output = "DP-1";
+          mode = "1920x1080@60";
+          position = "3840x0";
+          scale = 1;
+        }
+        {
+          output = "DP-2";
+          mode = "1920x1080@60";
+          position = "5760x0";
+          scale = 1;
+        }
       ];
 
       # Pin workspaces to outputs:
       #   ws1 → HDMI-A-1 (playfield)
       #   ws2 → DP-1    (backglass)
       #   ws3 → DP-2    (DMD)
-      workspace = [
-        "1, monitor:HDMI-A-1, default:true"
-        "2, monitor:DP-1"
-        "3, monitor:DP-2"
+      workspace_rule = [
+        {
+          workspace = "1";
+          monitor = "HDMI-A-1";
+          default = true;
+        }
+        {
+          workspace = "2";
+          monitor = "DP-1";
+        }
+        {
+          workspace = "3";
+          monitor = "DP-2";
+        }
       ];
 
       # Launch swaybg as the desktop background (Hyprland itself
       # doesn't paint one), then launch vpinfe.
-      exec-once = [
-        "${pkgs.swaybg}/bin/swaybg -i ${./assets/pinball-neon.jpg} -m fit"
-        "${pkgs.vpinfe}/bin/vpinfe"
-      ];
+      on = {
+        _args = [
+          "hyprland.start"
+          (lib.generators.mkLuaInline ''
+            function()
+              hl.exec_cmd("${pkgs.swaybg}/bin/swaybg -i ${./assets/pinball-neon.jpg} -m fit")
+              hl.exec_cmd("${pkgs.vpinfe}/bin/vpinfe")
+            end
+          '')
+        ];
+      };
 
       # Minimal keybinds — the cabinet is keyboardless in normal use,
       # but these let us recover during bring-up.
-      "$mod" = "SUPER";
       bind = [
-        "$mod, Return, exec, ${pkgs.wezterm}/bin/wezterm"
-        "$mod, Q, killactive,"
-        "$mod SHIFT, E, exit,"
+        {
+          _args = [
+            "SUPER + Return"
+            (lib.generators.mkLuaInline "hl.dsp.exec_cmd(\"${pkgs.wezterm}/bin/wezterm\")")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + Q"
+            (lib.generators.mkLuaInline "hl.dsp.window.kill()")
+          ];
+        }
+        {
+          _args = [
+            "SUPER + SHIFT + E"
+            (lib.generators.mkLuaInline "hl.dsp.exit()")
+          ];
+        }
       ];
-
-      # No focus-follows-mouse so mouse drift between displays can't
-      # steal focus from the playfield.
-      input = {
-        follow_mouse = 0;
-      };
 
       # DudesCab keyboard HID grab makes SDL unable to read the joystick
       # interface. Disable Hyprland's input handling for it so events
       # pass through to /dev/input/js0.
-      device = [
-        {
-          name = "l'atelier-d'arnoz-dudescab";
-          enabled = false;
-        }
-      ];
+      device = {
+        name = "l'atelier-d'arnoz-dudescab";
+        enabled = false;
+      };
 
       # Route VPinFE front-end and VPinballX in-game windows to their
-      # target workspaces (each pinned to one output) and fullscreen them.
-      # Hyprland 0.54.2 syntax: actions take explicit values, matchers
-      # use `match:FIELD REGEX` (space, not colon, no `^(...)$` anchors).
-      windowrule = [
-        "workspace 1 silent, match:title VPinFE Table"
-        "fullscreen true, match:title VPinFE Table"
-        "workspace 2 silent, match:title VPinFE BG"
-        "fullscreen true, match:title VPinFE BG"
-        "workspace 3 silent, match:title VPinFE DMD"
-        "fullscreen true, match:title VPinFE DMD"
+      # target workspaces (each pinned to one output) and fullscreen
+      # them. `silent` keeps the move from stealing focus. Match values
+      # are regexes — no anchors needed for substring matches.
+      window_rule = [
+        {
+          match = {
+            title = "VPinFE Table";
+          };
+          workspace = "1 silent";
+          fullscreen = true;
+        }
+        {
+          match = {
+            title = "VPinFE BG";
+          };
+          workspace = "2 silent";
+          fullscreen = true;
+        }
+        {
+          match = {
+            title = "VPinFE DMD";
+          };
+          workspace = "3 silent";
+          fullscreen = true;
+        }
 
-        "workspace 1 silent, match:title Visual Pinball Player"
-        "fullscreen true, match:title Visual Pinball Player"
-        "workspace 2 silent, match:title Visual Pinball Backglass"
-        "fullscreen true, match:title Visual Pinball Backglass"
-        "workspace 3 silent, match:title Visual Pinball Score View"
-        "fullscreen true, match:title Visual Pinball Score View"
+        {
+          match = {
+            title = "Visual Pinball Player";
+          };
+          workspace = "1 silent";
+          fullscreen = true;
+        }
+        {
+          match = {
+            title = "Visual Pinball Backglass";
+          };
+          workspace = "2 silent";
+          fullscreen = true;
+        }
+        {
+          match = {
+            title = "Visual Pinball Score View";
+          };
+          workspace = "3 silent";
+          fullscreen = true;
+        }
       ];
     };
   };

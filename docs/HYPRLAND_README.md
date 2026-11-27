@@ -6,14 +6,12 @@ next person (or me in six months) doesn't re-discover each rabbit hole.
 
 ## TL;DR
 
-- Compositor: **Hyprland 0.54.2** (not Sway -- see below).
+- Compositor: **Hyprland 0.57.2** (not Sway -- see below).
 - Frontend: **VPinFE "slim" release** (not the fat bundle -- see below).
 - Browser: **google-chrome** from nixpkgs (NOT bundled chromium -- see below).
 - Table launcher: nix-managed wrapper at `~/bin/vpinballx-wrapper` that
   clears `LD_LIBRARY_PATH` before exec'ing `VPinballX_BGFX`.
 - Three displays: `HDMI-A-1` (4K playfield), `DP-1` (backglass), `DP-2` (DMD).
-
-Branch: `hyprland-experiment` (once validated, merge to `main`).
 
 ## A note on NixOS and prebuilt binaries
 
@@ -160,39 +158,57 @@ Fix: wrap VPinballX with `~/bin/vpinballx-wrapper` (nix-managed via
 
 `vpinfe.ini`'s `vpxbinpath` points at `/home/pjl/bin/vpinballx-wrapper`.
 
-## Hyprland 0.54.2 syntax gotchas
+## Hyprland Lua config (0.57+)
 
-Hyprland 0.54.2 unified `windowrule` and `windowrulev2` into a single
-`windowrule` keyword with a new format:
+Hyprland 0.55+ configures in Lua (`hyprland.lua`), and 0.57 only reads
+the Lua file: if `~/.config/hypr/hyprland.lua` exists, `hyprland.conf`
+is **ignored entirely**. That bit us once — Hyprland had generated a
+stock example `hyprland.lua` on first launch, which shadowed the real
+home-manager `hyprland.conf` until the config was migrated.
 
-- **Action takes a value**: `float true`, `fullscreen true`.
-- **Matcher prefix is `match:`** followed by a space (not a colon):
-  `match:title VPinFE BG`, not `title:^(VPinFE BG)$`.
-- **No regex anchors**: `match:title VPinFE BG` matches -- adding
-  `^(...)$` causes the rule to silently not fire.
+home-manager's Lua backend (`configType = "lua"` in
+`hosts/pinball/home.nix`) maps each `settings` attribute to an
+`hl.<name>(...)` call, with lists emitting one call per element:
 
-Example from `hosts/pinball/home.nix`:
+- Plain option groups nest under `settings.config` → a single
+  `hl.config({...})` call (`debug`, `cursor`, `input` live here).
+- `env` entries use `_args` → `hl.env("NAME", "value")` per variable.
+- Monitors, workspaces, and rules use native tables (`hl.monitor`,
+  `hl.workspace_rule`, `hl.window_rule`) — no hyprlang strings.
+- Autostart is `hl.on("hyprland.start", ...)` + `hl.exec_cmd(...)`.
+- Binds use `"SUPER + Return"`-style key strings with `hl.dsp.*`
+  dispatcher closures (`hl.dsp.window.kill()`, `hl.dsp.exit()`).
+- Hyphenated hyprlang keys (`exec-once`, `$mod`) have no Lua method
+  equivalent, so they can't be mechanically translated — that's why the
+  old config pinned `configType = "hyprlang"`.
+
+Window-rule notes: match values are regexes (no anchors needed for
+substring matches), the `workspace` effect takes `"N silent"` to move
+without stealing focus, and `fullscreen` is a bool. Example:
 
 ```nix
-windowrule = [
-  "workspace 1 silent, match:title VPinFE Table"
-  "fullscreen true, match:title VPinFE Table"
-  "workspace 2 silent, match:title VPinFE BG"
-  "fullscreen true, match:title VPinFE BG"
+window_rule = [
+  {
+    match = { title = "VPinFE Table"; };
+    workspace = "1 silent";
+    fullscreen = true;
+  }
   # ...
 ];
 ```
 
-Workspaces pinned to outputs via `workspace = [...]` with
-`monitor:NAME` in the workspace definition. Hyprland's windowrule
-action set does NOT include `monitor` -- you route via
-`workspace N silent` where workspace N is pinned to the target output.
+Workspaces pinned to outputs via `workspace_rule` with a `monitor`
+field. Hyprland's `window_rule` action set does NOT include `monitor`
+-- you route via `workspace = "N silent"` where workspace N is pinned
+to the target output.
 
 Enable config logging during bring-up so parse errors land in the log
-instead of just on screen:
+instead of just on screen (plain groups nest under `settings.config`):
 
 ```nix
-debug.disable_logs = false;
+config = {
+  debug.disable_logs = false;
+};
 ```
 
 ## Display layout
@@ -226,12 +242,10 @@ grabs the keyboard interface, which prevents SDL from reading the
 joystick interface directly. Fix:
 
 ```nix
-device = [
-  {
-    name = "l'atelier-d'arnoz-dudescab";
-    enabled = false;
-  }
-];
+device = {
+  name = "l'atelier-d'arnoz-dudescab";
+  enabled = false;
+};
 ```
 
 (Note: Hyprland's device name is the libinput name lowercased with
@@ -258,9 +272,11 @@ See `hosts/pinball/home.nix`.
 ## Cursor auto-hide
 
 ```nix
-cursor = {
-  inactive_timeout = 5;
-  hide_on_key_press = true;
+config = {
+  cursor = {
+    inactive_timeout = 5;
+    hide_on_key_press = true;
+  };
 };
 ```
 
