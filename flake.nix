@@ -44,7 +44,7 @@
     };
 
     vpinball-flake = {
-      url = "github:patsoffice/vpinball-flake/experimental";
+      url = "github:raiford/vpinball-flake";
     };
 
     disko = {
