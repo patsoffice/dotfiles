@@ -108,6 +108,7 @@
     thunderbird
     plexamp
     prusa-slicer
+    remmina # RDP/VNC client (e.g. Windows cabinet at pinball.internal)
     signal-desktop
     simple-scan # scanner backend is in modules/nixos/workstation.nix
     unityhub # nixpkgs ships Unity Hub only; Unity editor installs through it
