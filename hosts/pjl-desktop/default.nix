@@ -8,6 +8,10 @@ let
   # Lens Desktop (Kubernetes IDE) tracking the latest upstream AppImage instead
   # of the older nixpkgs pin. See ./lens.nix for the version/hash and how to bump.
   lens-latest = pkgs.callPackage ./lens.nix { };
+  # VPin Studio client (Visual Pinball table management). Pinned binary
+  # release; see ../../packages/vpin-studio-client.nix for version/hash
+  # and how to bump.
+  vpin-studio-client = pkgs.callPackage ../../packages/vpin-studio-client.nix { };
 in
 {
   imports = [
@@ -64,6 +68,7 @@ in
   environment.systemPackages = [
     pkgs.heroic
     lens-latest # Kubernetes IDE (latest upstream AppImage; see let-binding above)
+    vpin-studio-client # VPin Studio client (Visual Pinball table management)
   ];
 
   # ── Fingerprint reader (DigitalPersona U.are.U 4500) ─────────────────
