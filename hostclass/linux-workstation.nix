@@ -27,6 +27,15 @@
     XDG_DATA_DIRS=${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:''${XDG_DATA_DIRS}
   '';
 
+  # Hide the BlueBubbles tray icon. Its Ayatana ID advertises as
+  # AN_yNFkLuu; DMS honors DMS_HIDE_TRAYIDS as a comma-separated list
+  # of tray icon IDs to keep out of the bar. Same environment.d
+  # rationale as above: the shell session must carry it since DMS
+  # doesn't source the login profile.
+  xdg.configFile."environment.d/30-hide-tray-ids.conf".text = ''
+    DMS_HIDE_TRAYIDS=AN_yNFkLuu
+  '';
+
   # Polkit authentication agent for the niri session. Full desktops (GNOME/KDE)
   # start one automatically, but niri does not — without it, any polkit action
   # that needs interactive auth (1Password's "Unlock using system
