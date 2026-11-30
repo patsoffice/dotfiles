@@ -62,6 +62,14 @@
 
   programs.niri.enable = true;
 
+  # Route file dialogs to the GTK portal instead of niri's default (gnome),
+  # which delegates to Nautilus. When an X11 client (Avalonia/Knossos.NET,
+  # Steam, ...) passes an x11: parent handle, Nautilus 51 tries Mutter's
+  # X11-interop Wayland protocol, which niri lacks, and segfaults in
+  # gxdp_wayland_set_x11_parent — so the dialog never appears. Merges into
+  # the niri module's xdg.portal.config.niri.
+  xdg.portal.config.niri."org.freedesktop.impl.portal.FileChooser" = "gtk";
+
   # 1Password GUI via the NixOS module rather than a home-manager package.
   # Setting polkitPolicyOwners rebuilds the package so it installs the
   # com.1password.1Password polkit action (the default package ships none) and
