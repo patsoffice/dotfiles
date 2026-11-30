@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bump a pinned binary package to its latest upstream release
 # (version + per-platform hashes in packages/<pkg>.nix).
-# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust]
+# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net]
 # With no package, bumps all of them (continues past individual failures
 # and reports them at the end).
 set -euo pipefail
@@ -15,7 +15,7 @@ curl() { command curl --retry 4 --retry-delay 5 --retry-all-errors "$@"; }
 
 if [ $# -eq 0 ]; then
   failed=""
-  for p in muse-code muse-acp photocraft pdfcraft solidcraft beads-rust; do
+  for p in muse-code muse-acp photocraft pdfcraft solidcraft beads-rust knossos-net; do
     "$0" "$p" || failed="$failed $p"
   done
   if [ -n "$failed" ]; then
@@ -25,10 +25,10 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
-pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust]}"
+pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net]}"
 nixfile="packages/${pkg}.nix"
 case "$pkg" in
-  muse-code|muse-acp|photocraft|pdfcraft|solidcraft) ;;
+  muse-code|muse-acp|photocraft|pdfcraft|solidcraft|knossos-net) ;;
   beads-rust) nixfile="packages/beads_rust.nix" ;;
   *) echo "unknown package: $pkg" >&2; exit 1 ;;
 esac
@@ -100,6 +100,20 @@ EOF
       a="${a//\{VER\}/$latest}"
       hexes+="$(curl -m 30 -fsSL "${base}/${a}.sha256" | awk '{print $1}')"$'\n'
     done
+    ;;
+  knossos-net)
+    # Versionless asset name; GitHub's API carries each asset's sha256.
+    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/KnossosNET/Knossos.NET/releases/latest")"
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+    hexes="$(printf '%s' "$rel" | python3 -c '
+import json, sys
+for a in json.load(sys.stdin)["assets"]:
+    if a["name"] == "Knossos.NET-x86_64.AppImage":
+        print(a["digest"].removeprefix("sha256:"))
+        break
+else:
+    sys.exit("missing Knossos.NET-x86_64.AppImage asset")
+')"$'\n'
     ;;
 esac
 

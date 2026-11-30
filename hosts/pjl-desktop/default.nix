@@ -12,6 +12,9 @@ let
   # release; see ../../packages/vpin-studio-client.nix for version/hash
   # and how to bump.
   vpin-studio-client = pkgs.callPackage ../../packages/vpin-studio-client.nix { };
+  # Knossos.NET (FreeSpace Open mod launcher; installs Fate of the Galaxy).
+  # Pinned AppImage; see ../../packages/knossos-net.nix.
+  knossos-net = pkgs.callPackage ../../packages/knossos-net.nix { };
 in
 {
   imports = [
@@ -69,6 +72,7 @@ in
     pkgs.heroic
     lens-latest # Kubernetes IDE (latest upstream AppImage; see let-binding above)
     vpin-studio-client # VPin Studio client (Visual Pinball table management)
+    knossos-net # FreeSpace Open mod launcher (Fate of the Galaxy)
   ];
 
   # ── Fingerprint reader (DigitalPersona U.are.U 4500) ─────────────────
