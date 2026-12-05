@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.22.0";
+  version = "0.23.2";
 
   # storytold/pdfcraft — open-source PDF reader and editor in pure Rust.
   # Release assets ship a .sha256 sidecar in SHA256SUMS.txt / a GitHub
@@ -22,26 +22,26 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/storytold/pdfcraft/releases/download/v${version}/pdfcraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-zhN3JlUBWOIsiHy49xAB47KdF0Gup0kuDw/0kFTi/gM=";
+      hash = "sha256-d6feDgc4kbYLR/EUrKKSdi/NmOeLTNtOsG+nQihO9fM=";
     };
     x86_64-linux = {
       url = "https://github.com/storytold/pdfcraft/releases/download/v${version}/pdfcraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-qJk/nuluh6zOz5CvQib/YKhLnheHrp/Y+kj/4Tlrw14=";
+      hash = "sha256-gihdRb2cpFCsRTEyjUW7JfGmBjzpqO8+gMp2V46khX4=";
     };
     aarch64-darwin = {
       url = "https://github.com/storytold/pdfcraft/releases/download/v${version}/pdfcraft-${version}-macos-universal.dmg";
-      hash = "sha256-rUXKUqeTx82huuGstnV7XuEvB7+uwizkNE5eVGA0BjQ=";
+      hash = "sha256-Jq7/9az1VkEbpxVYak4pkpBGam5FyZUMmLKAa5d6xWQ=";
     };
     x86_64-darwin = {
       url = "https://github.com/storytold/pdfcraft/releases/download/v${version}/pdfcraft-${version}-macos-universal.dmg";
-      hash = "sha256-rUXKUqeTx82huuGstnV7XuEvB7+uwizkNE5eVGA0BjQ=";
+      hash = "sha256-Jq7/9az1VkEbpxVYak4pkpBGam5FyZUMmLKAa5d6xWQ=";
     };
   };
 
   # The macOS CLI ships separately from the DMG.
   darwinCliSrc = fetchurl {
     url = "https://github.com/storytold/pdfcraft/releases/download/v${version}/pdfcraft-cli-${version}-macos-universal.zip";
-    hash = "sha256-2biogHCJXm1czzzFPR3jU2IrYL2K+ZPhw5WbS+HK8No=";
+    hash = "sha256-8HGDC/4dtlEXhylhMau6CKa6RQoYcdosEP57Y3cUG/Q=";
   };
 
   src = fetchurl sources.${stdenv.hostPlatform.system};

@@ -49,7 +49,7 @@
         "model": "muse-spark-1.3",
         "mode": "default",
         "approval_mode": "onRequest",
-        "reasoning_effort": "medium"
+        "reasoning_effort": "high"
       },
       "type": "custom",
       "command": "/etc/profiles/per-user/pjl/bin/muse-acp",

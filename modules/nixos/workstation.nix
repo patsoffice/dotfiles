@@ -136,6 +136,20 @@
     };
   };
 
+  # nixpkgs' sane module now requires every extraBackends package to set
+  # passthru.saneBackendNames, but brscan4 was missed (brscan5 and the
+  # rest got it), so evaluation throws. "brother4" is the name brscan4
+  # writes to its own etc/sane.d/dll.conf. Drop once nixpkgs adds it.
+  nixpkgs.overlays = [
+    (final: prev: {
+      brscan4 = prev.brscan4.overrideAttrs (old: {
+        passthru = (old.passthru or { }) // {
+          saneBackendNames = [ "brother4" ];
+        };
+      });
+    })
+  ];
+
   users.users.${username}.extraGroups = [
     "scanner"
     "lp"

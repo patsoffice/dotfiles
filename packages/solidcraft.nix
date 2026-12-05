@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.50.0";
+  version = "0.55.0";
 
   # tangency-labs/solidcraft — open-source parametric 3D CAD in pure Rust.
   # Release assets ship checksums in SHA256SUMS.txt (`nix hash convert
@@ -23,26 +23,26 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-Wlxuh1M/cN4q0PzCPHs29FFEzPne13/wCZy76jm0wzc=";
+      hash = "sha256-l7VTjTderg7SXFft8VE26bShApGguguqzM2vjf9Q+8s=";
     };
     x86_64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-sMY/Rf5YqxPEAUUTKyH9wwn0XilDAfG6UlBQqplXWSA=";
+      hash = "sha256-3GICrJ/xRS+JaJpgtJUoTf+cdEi6ywBKSHz71FdklKs=";
     };
     aarch64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-h9M6lEh1S8cKHd1ZENwi7auGXnQXQxNjsYMPiLSqFcI=";
+      hash = "sha256-ghu6ffOiT5/C6i4DkU0KhsiXINQgOBP6XgeQRbJPQnQ=";
     };
     x86_64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-h9M6lEh1S8cKHd1ZENwi7auGXnQXQxNjsYMPiLSqFcI=";
+      hash = "sha256-ghu6ffOiT5/C6i4DkU0KhsiXINQgOBP6XgeQRbJPQnQ=";
     };
   };
 
   # The macOS CLI ships separately from the DMG.
   darwinCliSrc = fetchurl {
     url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-universal.zip";
-    hash = "sha256-BcFlJOHv0d10s7DnVkxu+SskPn56/nnBVxf6xHUO/Ng=";
+    hash = "sha256-SzL1eny+5r8t8W6Egh3cthaQdzNEFP7Ragv0mfdfB9Y=";
   };
 
   src = fetchurl sources.${stdenv.hostPlatform.system};
