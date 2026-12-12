@@ -71,17 +71,31 @@ EOF
       hexes+="$(curl -m 30 -fsSL "${base}/${a}.sha256" | awk '{print $1}')"$'\n'
     done
     ;;
-  photocraft|pdfcraft|solidcraft)
-    case "$pkg" in
-      solidcraft) repo="tangency-labs/solidcraft" ;;
-      *) repo="storytold/${pkg}" ;;
-    esac
+  photocraft|pdfcraft)
+    repo="storytold/${pkg}"
     latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
     sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/v${latest}/SHA256SUMS.txt")"
     # Order must match the `hash = ...` lines in the .nix file: the two
     # Linux tarballs, the shared macOS DMG twice (one entry per arch),
     # then the macOS CLI zip (darwinCliSrc).
     mapfile -t assets < <(printf '%s\n' "${pkg}-{VER}-linux-aarch64.tar.gz" "${pkg}-{VER}-linux-x86_64.tar.gz" "${pkg}-{VER}-macos-universal.dmg" "${pkg}-{VER}-macos-universal.dmg" "${pkg}-cli-{VER}-macos-universal.zip")
+    hexes=""
+    for a in "${assets[@]}"; do
+      a="${a//\{VER\}/$latest}"
+      # `|| true`: a renamed asset must surface as a hash-count mismatch
+      # below, not a bare grep failure.
+      hexes+="$(printf '%s' "$sums" | grep -F " $a" | head -1 | awk '{print $1}' || true)"$'\n'
+    done
+    ;;
+  solidcraft)
+    repo="tangency-labs/solidcraft"
+    latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+    sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/v${latest}/SHA256SUMS.txt")"
+    # Order must match the `hash = ...` lines in the .nix file: the two
+    # Linux tarballs, the shared macOS DMG twice (one entry per arch),
+    # then the two per-arch macOS CLI zips (darwinCliSrcs). Upstream
+    # dropped the universal CLI zip in 0.62.0.
+    mapfile -t assets < <(printf '%s\n' "solidcraft-{VER}-linux-aarch64.tar.gz" "solidcraft-{VER}-linux-x86_64.tar.gz" "solidcraft-{VER}-macos-universal.dmg" "solidcraft-{VER}-macos-universal.dmg" "solidcraft-cli-{VER}-macos-aarch64.zip" "solidcraft-cli-{VER}-macos-x86_64.zip")
     hexes=""
     for a in "${assets[@]}"; do
       a="${a//\{VER\}/$latest}"

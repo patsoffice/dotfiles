@@ -12,37 +12,43 @@
 }:
 
 let
-  version = "0.55.0";
+  version = "0.62.0";
 
   # tangency-labs/solidcraft — open-source parametric 3D CAD in pure Rust.
   # Release assets ship checksums in SHA256SUMS.txt (`nix hash convert
-  # --hash-algo sha256 --to sri <hex>`). macOS ships a signed universal DMG
-  # plus a separate CLI zip instead of the Linux tarball. The Linux
-  # tarball wraps its `bin/` tree in a versioned top-level dir, hence the
-  # Linux-only sourceRoot below.
+  # --hash-algo sha256 --to sri <hex>`). macOS ships a signed universal DMG.
+  # Since 0.62.0 the macOS CLI is per-arch (no more universal CLI zip), so
+  # it mirrors `sources` below. The Linux tarball wraps its `bin/` tree in
+  # a versioned top-level dir, hence the Linux-only sourceRoot below.
   sources = {
     aarch64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-l7VTjTderg7SXFft8VE26bShApGguguqzM2vjf9Q+8s=";
+      hash = "sha256-WVWBudS9XI0ccrwDvtqAC74r+ymu/RgEjm3w2aGPG5Q=";
     };
     x86_64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-3GICrJ/xRS+JaJpgtJUoTf+cdEi6ywBKSHz71FdklKs=";
+      hash = "sha256-1HPj5n0dmiS4kwkMUz3d0n7cJ1KI5NbrOBmREXPCvxw=";
     };
     aarch64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-ghu6ffOiT5/C6i4DkU0KhsiXINQgOBP6XgeQRbJPQnQ=";
+      hash = "sha256-OGQEpxcnk27t1vCzmqCi+PmiyPSqjbzy6/3jtEYMtc0=";
     };
     x86_64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-ghu6ffOiT5/C6i4DkU0KhsiXINQgOBP6XgeQRbJPQnQ=";
+      hash = "sha256-OGQEpxcnk27t1vCzmqCi+PmiyPSqjbzy6/3jtEYMtc0=";
     };
   };
 
-  # The macOS CLI ships separately from the DMG.
-  darwinCliSrc = fetchurl {
-    url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-universal.zip";
-    hash = "sha256-SzL1eny+5r8t8W6Egh3cthaQdzNEFP7Ragv0mfdfB9Y=";
+  # The macOS CLI ships separately from the DMG, one zip per arch.
+  darwinCliSrcs = {
+    aarch64-darwin = fetchurl {
+      url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-aarch64.zip";
+      hash = "sha256-QgOWThJDhWFh9iIR3CHV2Xcnp0r2lnO4/FAjUHqk7lc=";
+    };
+    x86_64-darwin = fetchurl {
+      url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-x86_64.zip";
+      hash = "sha256-fOQIinsj4tqFPjqMnQtSsSGfWNR+ghdok3XxBLOIkUo=";
+    };
   };
 
   src = fetchurl sources.${stdenv.hostPlatform.system};
@@ -87,7 +93,7 @@ stdenv.mkDerivation (
           mkdir -p $out/Applications $out/bin
           cp -a SolidCraft.app $out/Applications/
           ln -s ../Applications/SolidCraft.app/Contents/MacOS/SolidCraft $out/bin/solidcraft
-          unzip -q ${darwinCliSrc} -d cli
+          unzip -q ${darwinCliSrcs.${stdenv.hostPlatform.system}} -d cli
           install -Dm755 cli/*/solidcraft-cli $out/bin/solidcraft-cli
           runHook postInstall
         ''
