@@ -6,7 +6,7 @@
 }:
 
 let
-  version = "0.28.0";
+  version = "0.29.0";
 
   # No "v" prefix in the filename; the release tag in the path keeps it.
   # .sha256 sidecar files next to each asset hold the expected hex digest
@@ -14,19 +14,19 @@ let
   sources = {
     aarch64-darwin = {
       url = "https://github.com/BrokkAi/muse-acp/releases/download/v${version}/muse-acp-v${version}-aarch64-apple-darwin.tar.gz";
-      hash = "sha256-rPg0/u0hJxjG1O6yqxH+bnkb0eSLEyyGsWltPQdxSOE=";
+      hash = "sha256-LRyXDbZ6lYBwci0qC7O4ALaguLRroclBlnbAql/z2pw=";
     };
     aarch64-linux = {
       url = "https://github.com/BrokkAi/muse-acp/releases/download/v${version}/muse-acp-v${version}-aarch64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-KmoRP/qGaOxgqRuI2h6R5lD/7d1/sXAFDJkx6L0QHEM=";
+      hash = "sha256-yR95wjJt7wQZcaZ9+vVLF8BihYkV/8UQAGk1pECp7GI=";
     };
     x86_64-darwin = {
       url = "https://github.com/BrokkAi/muse-acp/releases/download/v${version}/muse-acp-v${version}-x86_64-apple-darwin.tar.gz";
-      hash = "sha256-Mhq0K0g0Ru3Ig+4I5UOMiVyjkMXC72bgG37Do8GHUaA=";
+      hash = "sha256-To5jJzdAMVSha1/MpQ8s3ZYBveCsMdCQZS1Nzg1uCOo=";
     };
     x86_64-linux = {
       url = "https://github.com/BrokkAi/muse-acp/releases/download/v${version}/muse-acp-v${version}-x86_64-unknown-linux-gnu.tar.gz";
-      hash = "sha256-wI2zg34Upucn94IaYLAASJOdv/O6azKM8FvrBtp/MWQ=";
+      hash = "sha256-5of/gi9pUkN2PG8AY4W0ynhz4k+AmhIFNw3TK6pHIK4=";
     };
   };
 
