@@ -16,6 +16,33 @@
     enable = true;
     compositor.name = "niri";
 
+    # Try the fingerprint reader before asking for a password.
+    #
+    # /etc/pam.d/greetd substacks login, whose auth stack already runs
+    # pam_fprintd (sufficient) ahead of pam_unix, so PAM's own order is
+    # fingerprint-first. The greeter's UI was what reordered it: its
+    # "external auth" path — start greetd's PAM conversation as soon as a user
+    # is picked, before any password — is gated on the DMS setting
+    # greeterEnableFprint, which defaults to false. With it off the password
+    # field is the only way to begin, so pam_fprintd's "place your finger"
+    # prompt only appeared *after* a password had been typed.
+    #
+    # The greeter reads its settings from its own cache dir, not from
+    # ~/.config/dms, and configFiles are copied there by greetd's preStart
+    # under their basename — hence writeTextDir, so the copy lands as
+    # settings.json. Keys left out fall back to the shipped defaults, so this
+    # changes the auth order and nothing else; point configHome at the user's
+    # home instead to also sync their theme, wallpaper and widget layout.
+    configFiles = [
+      "${
+        pkgs.writeTextDir "settings.json" (
+          builtins.toJSON {
+            greeterEnableFprint = true;
+          }
+        )
+      }/settings.json"
+    ];
+
     logs = {
       save = true;
       path = "/tmp/dms-greeter.log";
