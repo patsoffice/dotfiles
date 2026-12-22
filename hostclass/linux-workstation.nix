@@ -36,6 +36,25 @@
     DMS_HIDE_TRAYIDS=AN_yNFkLuu
   '';
 
+  # Don't let one OOM-killed process tear down a whole graphical app.
+  #
+  # niri launches apps into transient systemd scopes named
+  # app-<launcher>-<app>-<pid>.scope. systemd's DefaultOOMPolicy is "stop",
+  # so when the *kernel* OOM killer kills any single process in a scope,
+  # systemd stops every remaining process in that unit. For a terminal that is
+  # catastrophic: one wezterm GUI process hosts every tab and pane, so a
+  # runaway language server (clangd at ~20G resident) taking a kernel OOM kill
+  # also killed every shell in that window.
+  #
+  # OOMPolicy=continue stops the escalation: the offending process still dies,
+  # but its siblings survive. systemd resolves drop-ins for dash-separated
+  # unit-name prefixes, so app-.scope.d covers every app-*.scope regardless of
+  # launcher or app name.
+  xdg.configFile."systemd/user/app-.scope.d/10-oom-policy.conf".text = ''
+    [Scope]
+    OOMPolicy=continue
+  '';
+
   # Polkit authentication agent for the niri session. Full desktops (GNOME/KDE)
   # start one automatically, but niri does not — without it, any polkit action
   # that needs interactive auth (1Password's "Unlock using system
