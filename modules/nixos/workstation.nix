@@ -247,4 +247,30 @@
   # without its SSH component; this finishes the job for the gcr-shipped unit.
   systemd.user.services.gcr-ssh-agent.enable = false;
   systemd.user.sockets.gcr-ssh-agent.enable = false;
+
+  # Compressed RAM swap, as a first tier in front of the disk swapfile.
+  #
+  # A dev session here keeps a lot of *cold* anonymous memory resident — one
+  # rust-analyzer or clangd per repo per editor, plus a wide browser tab fleet.
+  # That is the workload swap exists for, and the 8G btrfs swapfile on
+  # pjl-desktop had filled completely, leaving the kernel no room to page
+  # anything else out: a burst then goes straight to reclaim or the OOM killer
+  # instead of quietly evicting something idle.
+  #
+  # zram buys that headroom without disk I/O, and these pages compress well
+  # (roughly 3:1 under zstd), so the device holds far more than it costs in
+  # RAM. Defaults supply the rest: algorithm zstd, and priority 5, which sits
+  # above the swapfile's -1 so zram fills first and the disk is only the
+  # overflow tier.
+  #
+  # Not a fix for a runaway process — a leak big enough to exhaust 31G of RAM
+  # still ends in an OOM kill, just later and after more thrashing. This is
+  # headroom for a legitimately swap-hungry session, nothing more.
+  zramSwap = {
+    enable = true;
+    # Pinned rather than left to the default (currently also 50) so memory
+    # behaviour does not shift under us on a nixpkgs bump. The size is the
+    # *uncompressed* capacity, not RAM consumed.
+    memoryPercent = 50;
+  };
 }
