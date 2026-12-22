@@ -10,7 +10,13 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
+    # Escape hatch only: exposes pkgs.stable.* (see stableOverlay in
+    # lib/mkHost.nix) for pinning an individual package when unstable breaks
+    # it. Nothing consumes it today — kept so the hatch is ready to use rather
+    # than needing the input and overlay re-added mid-breakage. Track the
+    # current release, not the previous one: an EOL branch would hand back
+    # stale, unpatched packages, which defeats the point of a fallback.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.11";
     # Tracks main, which upstream advances one commit per Claude Code release
     # ("chore: update claude-code to version X"), so main's tip is the latest
     # release. Deliberately unpinned: a `?ref=vX.Y.Z` in the URL made
@@ -21,12 +27,14 @@
     claude-code.url = "github:sadjow/claude-code-nix";
 
     home-manager = {
-      # Tracks master, which is what pairs with nixpkgs/nixos-unstable (now
-      # 26.11-pre). There is no release-26.11 branch yet, and release-26.05 is
-      # behind nixpkgs: it still calls the deprecated stdenv.isLinux /
-      # stdenv.isDarwin (fixed on master, never backported) and trips the
-      # home-manager/nixpkgs version-mismatch warning. Repin to
-      # release-26.11 once that branch exists.
+      # Tracks master, which is what pairs with nixpkgs/nixos-unstable
+      # (27.05pre-git as of 2026-12-22). A release-NN.NN branch pairs with the
+      # matching nixpkgs release branch, so repinning this while nixpkgs.url
+      # stays on unstable would reintroduce the home-manager/nixpkgs
+      # version-mismatch warning, not fix it — release-26.11 exists now, but
+      # adopting it is only correct if nixpkgs.url moves to nixos-26.11 too.
+      # Keep the two on the same footing: both unstable, or both the same
+      # release.
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
