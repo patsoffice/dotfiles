@@ -11,7 +11,14 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
-    claude-code.url = "github:sadjow/claude-code-nix?ref=v2.1.251"; # pin exact version
+    # Tracks main, which upstream advances one commit per Claude Code release
+    # ("chore: update claude-code to version X"), so main's tip is the latest
+    # release. Deliberately unpinned: a `?ref=vX.Y.Z` in the URL made
+    # `just update-input claude-code` a no-op, since it re-resolved the same
+    # tag and the version only moved by hand-editing this line. flake.lock is
+    # the pin that matters for reproducibility; read the locked version with
+    #   nix eval .#nixosConfigurations.<host>.pkgs.claude-code.version
+    claude-code.url = "github:sadjow/claude-code-nix";
 
     home-manager = {
       # Tracks master, which is what pairs with nixpkgs/nixos-unstable (now
