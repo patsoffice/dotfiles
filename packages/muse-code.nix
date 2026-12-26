@@ -11,7 +11,7 @@ let
   #   https://api.meta.ai/muse-code/channels/muse-stable
   # then take each platform's sha256 from that release's manifest.json
   # (`nix hash convert --hash-algo sha256 --to sri <hex>`).
-  version = "1.5.1-R11278.1";
+  version = "1.5.5-R11585.1";
 
   artifact =
     file:
@@ -21,19 +21,19 @@ let
   sources = {
     aarch64-darwin = {
       url = artifact "muse-aarch64-macos";
-      hash = "sha256-tBJpWrN0k5twG+woEfk04U7/3MKnhJaORaoET83RWfE=";
+      hash = "sha256-WRInfDcPWIIWsYLS35t0fPDP4BnLaNSz6ltKRkK94nI=";
     };
     aarch64-linux = {
       url = artifact "muse-aarch64-linux";
-      hash = "sha256-EyQgqk/E/FOt/qJEQydLxi/lZIpEmHhUCWgD/Efp8N4=";
+      hash = "sha256-yh9xA0Vj0VQtig06eM8fLswaqTQvopdt5m3j8E4QKhM=";
     };
     x86_64-darwin = {
       url = artifact "muse-x86-macos";
-      hash = "sha256-40RcMoBhqnYwmR9SLe/qkffgXwyI9ekj5E//TWTAF58=";
+      hash = "sha256-CQiH7qfd10ytZQ+0l001SS4h/LLaq/2lf5NXDc3+xB4=";
     };
     x86_64-linux = {
       url = artifact "muse-x86-linux";
-      hash = "sha256-KxBY4q/z7Z5dgMB6nik7qQ8nQJ764LHZ3/cowyGX++w=";
+      hash = "sha256-zTQhHKPiKhhHEIwOomMaVPXmgrXEzNojEkQ2hc3kCa8=";
     };
   };
 

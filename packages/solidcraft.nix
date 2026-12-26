@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.68.0";
+  version = "0.73.0";
 
   # tangency-labs/solidcraft — open-source parametric 3D CAD in pure Rust.
   # Release assets ship checksums in SHA256SUMS.txt (`nix hash convert
@@ -23,19 +23,19 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-Qn2ibZz9JgNfeW0EjYGVGy9W9Da/8WINiyQt4ZN4vIY=";
+      hash = "sha256-40Jot+cxvRDiWM0Fnhe0GERrEShKuBk9HlKRSxKsBkc=";
     };
     x86_64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-uFZDvxsjwu24ElRKunZO5x9vtEZYOvj0Ok0O5DcI56c=";
+      hash = "sha256-j0d/qPvTo8XUa/nn1lQyPWvVNaGUEgNNcP6e4DLX0TE=";
     };
     aarch64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-Lx/fQGlwjP0/diyZ7fiEiNkG/0lEUqPWOToHQcCRVis=";
+      hash = "sha256-+tBvfQsBAopI55ZrOcIs6nyFtEcX+XQ7JD/POMD/pqU=";
     };
     x86_64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-Lx/fQGlwjP0/diyZ7fiEiNkG/0lEUqPWOToHQcCRVis=";
+      hash = "sha256-+tBvfQsBAopI55ZrOcIs6nyFtEcX+XQ7JD/POMD/pqU=";
     };
   };
 
@@ -43,11 +43,11 @@ let
   darwinCliSrcs = {
     aarch64-darwin = fetchurl {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-aarch64.zip";
-      hash = "sha256-YCyGGZGLO3Ljqn7E+VSmYiWgUWbggzE71wlEwrDpKjw=";
+      hash = "sha256-gDWb5yGWMo1fBDlaE5BOIUHVL96OIQ8cPY095g59LNQ=";
     };
     x86_64-darwin = fetchurl {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-x86_64.zip";
-      hash = "sha256-urTLTtFYXTimTb3VKzKUkpVy+02aZv/ethxZnqL6VMU=";
+      hash = "sha256-QyGDafLTKXgEOWeNN4Um4T/epVBaUGATKE/dKq8/u3w=";
     };
   };
 
