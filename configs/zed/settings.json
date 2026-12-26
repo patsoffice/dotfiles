@@ -73,4 +73,12 @@
   "project_panel": {
     "dock": "left",
   },
+  "context_servers": {
+    "solidcraft": {
+      "args": [
+        "mcp"
+      ],
+      "command": "/Users/pjl/Applications/Home Manager Apps/SolidCraft.app/Contents/MacOS/solidcraft-cli"
+    }
+  },
 }
