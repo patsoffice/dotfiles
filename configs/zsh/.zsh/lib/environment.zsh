@@ -54,8 +54,12 @@ setup_environment() {
     export P4EDITOR="$EDITOR"
 
     # ── Java (from nix) ──────────────────────────────────────────
+    # Only a nix JDK: the macOS /usr/bin/javac stub would give
+    # JAVA_HOME=/usr, which makes /usr/bin/java exec itself forever.
     if command -v javac &>/dev/null; then
-        export JAVA_HOME="$(dirname $(dirname $(readlink -f $(which javac))))"
+        _javac="$(readlink -f "$(command -v javac)")"
+        [[ $_javac == /nix/store/* ]] && export JAVA_HOME="${_javac:h:h}"
+        unset _javac
     fi
 
     # ── Development ──────────────────────────────────────────────
