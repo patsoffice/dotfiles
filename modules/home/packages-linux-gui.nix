@@ -108,7 +108,16 @@
     solidcraft
     thunderbird
     plexamp
-    prusa-slicer
+    # Pinned to stable (the pkgs.stable.* escape hatch from flake.nix): on
+    # unstable this fails to compile. Both channels ship PrusaSlicer 2.9.8
+    # against Eigen 3.4.1 — the difference is the compiler. Unstable's
+    # clang 23 rejects the Eigen template code in libslic3r's
+    # distance_to_squared ("could not match 'Eigen::Matrix' against
+    # 'Eigen::CwiseUnaryOp'" in Fill/FillEnsuring.cpp); stable's clang 21
+    # accepts it, and Hydra has it prebuilt. Hydra fails on unstable too,
+    # so there is no substitute there and every rebuild retries it from
+    # source. Drop the `stable.` prefix once unstable builds again.
+    stable.prusa-slicer
     remmina # RDP/VNC client (e.g. Windows cabinet at pinball.internal)
     signal-desktop
     simple-scan # scanner backend is in modules/nixos/workstation.nix
