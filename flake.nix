@@ -69,9 +69,30 @@
 
     # The greeter split out of the DankMaterialShell repo into its own; the
     # shell itself comes from nixpkgs (dux-shell), so this is the only piece
-    # of DMS pulled in as a flake input.
+    # of DMS proper pulled in as a flake input.
     dank-greeter = {
       url = "github:AvengeMedia/dank-greeter";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # Conava's Qt/QML music player (`dmusic`): local libraries plus Subsonic,
+    # Jellyfin and YouTube Music. Built for the dux shell but standalone, and
+    # third-party — not part of DMS, despite the shared name.
+    #
+    # Deliberately follows our nixpkgs, which forfeits upstream's binary cache
+    # (nix-cache.duxlabs.dev only has builds against their own pin). Not
+    # following would add a second nixpkgs to the lock and a second Qt 6.12 to
+    # the closure, duplicating the stack niri, quickshell and dux-shell already
+    # share. With the runtime override below that leaves one real build, the Go
+    # binary; everything else substitutes from cache.nixos.org.
+    #
+    # Its dux-qt-runtime input stays locked but goes unused: duxMusicOverlay in
+    # lib/mkHost.nix overrides `duxQtRuntime` to pkgs.dux-qt-runtime so this
+    # shares dux-shell's copy instead of building a third version of that
+    # library. The input is not removable — upstream's default argument still
+    # references it — it simply never gets built.
+    dux-music = {
+      url = "github:Conava/dux-music";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -5,6 +5,7 @@
   nix-flatpak,
   claude-code,
   dank-greeter,
+  dux-music,
   nixpkgs-stable,
   chevron,
   sak,
@@ -137,6 +138,40 @@ let
       };
     };
 
+  # Overlay: exposes pkgs.dux-music from the dux-music flake input.
+  # Linux only — upstream's flake builds x86_64-linux and aarch64-linux and
+  # declares meta.platforms = linux, so there is nothing to expose on darwin.
+  # Note the binary is `dmusic`, not `dux-music`.
+  duxMusicOverlay =
+    system: final: prev:
+    if
+      builtins.elem system [
+        "x86_64-linux"
+        "aarch64-linux"
+      ]
+    then
+      {
+        # Build against pkgs.dux-qt-runtime rather than the revision pinned in
+        # dux-music's own flake. Three things in this config embed that Quickshell
+        # runtime — dux-shell (from nixpkgs), dms-greeter (dank-greeter's pin) and
+        # dux-music — and left alone they land on three versions, each built from
+        # source. Pointing this one at the nixpkgs package means it shares
+        # dux-shell's copy, which substitutes from cache.nixos.org instead of
+        # building, and it tracks nixpkgs rather than a pin we would have to move
+        # by hand (upstream cut five releases in the eleven days to 2026-12-29).
+        # `duxQtRuntime` is an argument upstream exposes for this; the build
+        # re-hashes whatever .so it is given into .dankrev, so the override stays
+        # self-consistent. `final` so a later overlay on dux-qt-runtime carries
+        # here too. dms-greeter is deliberately left on its own pin: it is the
+        # login screen, so a runtime regression there locks you out of the
+        # desktop. Its equivalent knob is programs.dms-greeter.duxQtRuntime.package.
+        dux-music = dux-music.packages.${system}.dux-music.override {
+          duxQtRuntime = final.dux-qt-runtime;
+        };
+      }
+    else
+      { };
+
   # Overlay: exposes pkgs.vpinball from the vpinball-flake input.
   # Only defined on x86_64-linux — the fork's flake outputs do not
   # support darwin or aarch64-linux.
@@ -167,6 +202,7 @@ let
     (craftOverlay system)
     ultimarcOverlay
     qtpyUltimarcOverlay
+    (duxMusicOverlay system)
     (vpinballOverlay system)
   ];
 

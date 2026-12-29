@@ -88,6 +88,10 @@
     artcraft
     blender
     brave
+    # Qt/QML music player for local libraries plus Subsonic, Jellyfin and
+    # YouTube Music. The binary is `dmusic`, not `dux-music`; upstream ships
+    # its own desktop entry and icon, so it also shows up under Mod+D.
+    dux-music
     freecad
     ghostty
     gimp
