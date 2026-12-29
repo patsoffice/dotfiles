@@ -1,10 +1,38 @@
 #!/usr/bin/env bash
 # Bump a pinned binary package to its latest upstream release
 # (version + per-platform hashes in packages/<pkg>.nix).
-# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
-# With no package, bumps all of them (continues past individual failures
-# and reports them at the end).
+#
+# Usage:
+#   scripts/bump.sh [<pkg>]          bump <pkg>, or every package
+#   scripts/bump.sh --check [<pkg>]  report what is behind, change nothing
+#   scripts/bump.sh --list           print the package names, one per line
+#
+# With no package, acts on all of them (continuing past individual
+# failures and reporting them at the end).
 set -euo pipefail
+
+# The one place the package list is written down: the usage text, the
+# no-argument loop, `--list` and `just outdated` all read it from here.
+PKGS=(
+  muse-code
+  muse-acp
+  photocraft
+  pdfcraft
+  artcraft
+  solidcraft
+  beads-rust
+  knossos-net
+  vpin-studio-client
+)
+
+usage() {
+  local names
+  names="$(
+    IFS='|'
+    printf '%s' "${PKGS[*]}"
+  )"
+  echo "usage: scripts/bump.sh [--check|--list] [${names}]"
+}
 
 # Retry flaky release downloads (observed: minutes-long windows where GitHub
 # serves 404s for assets that exist before and after). --retry-all-errors
@@ -13,10 +41,48 @@ set -euo pipefail
 # because already-bumped packages exit early with no changes.
 curl() { command curl --retry 4 --retry-delay 5 --retry-all-errors "$@"; }
 
+# GitHub's "latest release" JSON, and the bare version from its tag.
+gh_release() { curl -m 20 -fsSL "https://api.github.com/repos/$1/releases/latest"; }
+gh_tag_version() {
+  gh_release "$1" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))'
+}
+
+check=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --list)
+      printf '%s\n' "${PKGS[@]}"
+      exit 0
+      ;;
+    -n | --check)
+      check=1
+      shift
+      ;;
+    -h | --help)
+      usage
+      exit 0
+      ;;
+    --)
+      shift
+      break
+      ;;
+    -*)
+      echo "unknown option: $1" >&2
+      usage >&2
+      exit 1
+      ;;
+    *) break ;;
+  esac
+done
+
 if [ $# -eq 0 ]; then
   failed=""
-  for p in muse-code muse-acp photocraft pdfcraft artcraft solidcraft beads-rust knossos-net vpin-studio-client; do
-    "$0" "$p" || failed="$failed $p"
+  fwd=()
+  if [ "$check" -eq 1 ]; then
+    fwd+=(--check)
+  fi
+  for p in "${PKGS[@]}"; do
+    "$0" "${fwd[@]}" "$p" || failed="$failed $p"
   done
   if [ -n "$failed" ]; then
     echo "failed:$failed" >&2
@@ -25,22 +91,90 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
-pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]}"
+pkg="$1"
+found=0
+for p in "${PKGS[@]}"; do
+  if [ "$p" = "$pkg" ]; then
+    found=1
+  fi
+done
+if [ "$found" -ne 1 ]; then
+  echo "unknown package: $pkg" >&2
+  usage >&2
+  exit 1
+fi
+
 nixfile="packages/${pkg}.nix"
-case "$pkg" in
-  muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|knossos-net|vpin-studio-client) ;;
-  beads-rust) nixfile="packages/beads_rust.nix" ;;
-  *) echo "unknown package: $pkg" >&2; exit 1 ;;
-esac
-[ -f "$nixfile" ] || { echo "missing file: $nixfile" >&2; exit 1; }
+# This one file keeps the upstream repo's underscore spelling.
+if [ "$pkg" = "beads-rust" ]; then
+  nixfile="packages/beads_rust.nix"
+fi
+[ -f "$nixfile" ] || {
+  echo "missing file: $nixfile" >&2
+  exit 1
+}
 
 current="$(sed -n 's/^[[:space:]]*version = "\(.*\)";/\1/p' "$nixfile" | head -1)"
 
-# Per-package release metadata. The asset lists are in the same order as
-# the `hash = ...` lines in the .nix file, with {VER} as the placeholder.
+# Resolve the upstream version. Nothing in this block downloads an asset
+# or a checksum file, so --check can stop as soon as it is done, and an
+# already-current package costs one API call instead of a full fetch.
 case "$pkg" in
   muse-code)
     latest="$(curl -m 20 -fsSL https://api.meta.ai/muse-code/channels/muse-stable | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+    ;;
+  muse-acp)
+    repo="BrokkAi/muse-acp"
+    latest="$(gh_tag_version "$repo")"
+    ;;
+  photocraft | pdfcraft)
+    repo="storytold/${pkg}"
+    latest="$(gh_tag_version "$repo")"
+    ;;
+  solidcraft)
+    repo="tangency-labs/solidcraft"
+    latest="$(gh_tag_version "$repo")"
+    ;;
+  beads-rust)
+    repo="Dicklesworthstone/beads_rust"
+    latest="$(gh_tag_version "$repo")"
+    ;;
+  artcraft)
+    repo="storytold/artcraft"
+    # Keep the whole release JSON: the DMG's hash comes from its per-asset
+    # digest below, and re-fetching it there would race a new release.
+    rel="$(gh_release "$repo")"
+    # Tags here are "artcraft-v0.41.1", not the bare "v0.41.1" the other
+    # storytold projects use.
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].removeprefix("artcraft-").lstrip("v"))')"
+    ;;
+  knossos-net)
+    # Versionless asset name; GitHub's API carries each asset's sha256, so
+    # the release JSON is reused below.
+    rel="$(gh_release "KnossosNET/Knossos.NET")"
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+    ;;
+  vpin-studio-client)
+    # Upstream tags are bare ("6.3.0"), matching the url in the .nix file.
+    latest="$(gh_tag_version "syd711/vpin-studio")"
+    ;;
+esac
+
+if [ "$latest" = "$current" ]; then
+  echo "$pkg is already at the latest release ($current)"
+  exit 0
+fi
+if [ "$check" -eq 1 ]; then
+  echo "$pkg: $current -> $latest (behind)"
+  exit 0
+fi
+echo "$pkg: $current -> $latest"
+
+# Per-package checksums, only fetched once the package is known to be
+# behind. The asset lists are in the same order as the `hash = ...` lines
+# in the .nix file, with {VER} as the placeholder.
+case "$pkg" in
+  muse-code)
     base="https://lookaside.facebook.com/lookaside/muse/download/?channel=muse&version=${latest}"
     manifest="$(curl -m 60 -fsSL "${base}&file=manifest.json")"
     mapfile -t assets < <(printf '%s\n' muse-aarch64-macos muse-aarch64-linux muse-x86-macos muse-x86-linux)
@@ -56,11 +190,9 @@ for want in sys.argv[2:]:
     else:
         sys.exit("missing artifact for " + want)
 EOF
-)"
+    )"
     ;;
   muse-acp)
-    repo="BrokkAi/muse-acp"
-    latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
     base="https://github.com/${repo}/releases/download/v${latest}"
     # NOTE: unlike the other projects here, muse-acp keeps a "v" prefix in
     # the file names themselves (muse-acp-v0.18.0-...), not just the tag.
@@ -71,9 +203,7 @@ EOF
       hexes+="$(curl -m 30 -fsSL "${base}/${a}.sha256" | awk '{print $1}')"$'\n'
     done
     ;;
-  photocraft|pdfcraft)
-    repo="storytold/${pkg}"
-    latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+  photocraft | pdfcraft)
     sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/v${latest}/SHA256SUMS.txt")"
     # Order must match the `hash = ...` lines in the .nix file: the two
     # Linux tarballs, the shared macOS DMG twice (one entry per arch),
@@ -88,11 +218,6 @@ EOF
     done
     ;;
   artcraft)
-    repo="storytold/artcraft"
-    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest")"
-    # Tags here are "artcraft-v0.41.1", not the bare "v0.41.1" the other
-    # storytold projects use.
-    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].removeprefix("artcraft-").lstrip("v"))')"
     sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/artcraft-v${latest}/SHA256SUMS.txt")"
     # Order must match the `hash = ...` lines in the .nix file: the two
     # Linux tarballs, then the shared universal DMG twice (one entry per
@@ -121,8 +246,6 @@ else:
     hexes+="$dmg"$'\n'"$dmg"$'\n'
     ;;
   solidcraft)
-    repo="tangency-labs/solidcraft"
-    latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
     sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/v${latest}/SHA256SUMS.txt")"
     # Order must match the `hash = ...` lines in the .nix file: the two
     # Linux tarballs, the shared macOS DMG twice (one entry per arch),
@@ -138,8 +261,6 @@ else:
     done
     ;;
   beads-rust)
-    repo="Dicklesworthstone/beads_rust"
-    latest="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
     base="https://github.com/${repo}/releases/download/v${latest}"
     mapfile -t assets < <(printf '%s\n' br-{VER}-darwin_arm64.tar.gz br-{VER}-linux_amd64.tar.gz)
     hexes=""
@@ -149,9 +270,6 @@ else:
     done
     ;;
   knossos-net)
-    # Versionless asset name; GitHub's API carries each asset's sha256.
-    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/KnossosNET/Knossos.NET/releases/latest")"
-    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
     hexes="$(printf '%s' "$rel" | python3 -c '
 import json, sys
 for a in json.load(sys.stdin)["assets"]:
@@ -169,16 +287,10 @@ else:
     # unpacked to hash it. `--name source` matches fetchzip's default
     # output name, so the prefetched path IS the one the later build wants
     # and `just switch` reuses it instead of downloading again.
-    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/syd711/vpin-studio/releases/latest")"
-    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
-    # Check the version here, before the download: the asset is ~290MB, and
-    # the shared check below would only spare us that on the next run. The
-    # duplicate message is the price of not fetching it every `just bump`.
-    if [ "$latest" = "$current" ]; then
-      echo "$pkg is already at the latest release ($current)"
-      exit 0
-    fi
-    # Upstream tags are bare ("6.3.0"), matching the url in the .nix file.
+    #
+    # This is the only package whose checksum step costs a large download,
+    # which is why it is worth knowing it is behind first — `--check` and
+    # the up-to-date exit above both avoid it entirely.
     echo "$pkg: unpacking ~290MB asset to hash it (fetchzip hashes the tree)" >&2
     hexes="$(nix store prefetch-file --json --unpack --hash-type sha256 --name source \
       "https://github.com/syd711/vpin-studio/releases/download/${latest}/VPin-Studio-Client-linux-x64.zip" \
@@ -186,19 +298,16 @@ else:
     ;;
 esac
 
-if [ "$latest" = "$current" ]; then
-  echo "$pkg is already at the latest release ($current)"
-  exit 0
-fi
-echo "$pkg: $current -> $latest"
-
 # NOTE: the trailing newline matters — `read` silently skips a final
 # line without one, and command substitution strips it.
 mapfile -t sris < <(printf '%s\n' "$hexes" | while IFS= read -r h; do
   [ -n "$h" ] && nix hash convert --hash-algo sha256 --to sri "$h"
 done)
 want="$(printf '%s\n' "$hexes" | grep -c .)"
-[ "${#sris[@]}" -eq "$want" ] || { echo "checksum conversion dropped lines" >&2; exit 1; }
+[ "${#sris[@]}" -eq "$want" ] || {
+  echo "checksum conversion dropped lines" >&2
+  exit 1
+}
 python3 - "$nixfile" "$latest" "${sris[@]}" <<'EOF'
 import re, sys
 path, newver, *hashes = sys.argv[1:]

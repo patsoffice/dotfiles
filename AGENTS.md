@@ -32,7 +32,9 @@ This is a Nix-based dotfiles repository managing system and user configuration a
 - `just check` or `nix flake check` — Validate flake
 - `nix build .#nixosConfigurations.<host>.config.system.build.toplevel --dry-run` — Verify build without applying
 - `just fmt` or `nix fmt` — Format all Nix files with nixfmt-tree
-- `just bump <pkg>` — Bump a pinned binary package (`muse-code`, `muse-acp`, `photocraft`, `pdfcraft`, `artcraft`, `solidcraft`, `beads-rust`, `knossos-net`, `vpin-studio-client`) to its latest upstream release
+- `just outdated` — Report what is behind upstream without changing anything: pinned packages and flake inputs, with the command that updates each. Start here rather than guessing between `bump` and `update-input`
+- `just bump <pkg>` — Bump a pinned binary package to its latest upstream release. `just bump-list` prints the accepted names (the list itself lives only in `PKGS` in `scripts/bump.sh`)
+- `just bump-check [pkg]` — Dry run: report what `just bump` would do, writing nothing. One API call per package and no asset downloads
 - `just update-input <input>` — Update a single flake input (e.g. `sak`), leaving the rest of the lockfile alone
 - Always run `nix flake check` after modifying `.nix` files
 - New files must be `git add`-ed before `nix flake check` can see them
