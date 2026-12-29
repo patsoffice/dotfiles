@@ -50,11 +50,11 @@
 
 let
   pname = "vpin-studio-client";
-  version = "6.3.0";
+  version = "6.4.0";
 
   src = fetchzip {
     url = "https://github.com/syd711/vpin-studio/releases/download/${version}/VPin-Studio-Client-linux-x64.zip";
-    hash = "sha256-8cDoxmENSWhNQpLZC45oyJ46FPTbPiljSN1W3toV26A=";
+    hash = "sha256-KoZAPhHLq7t9brwkVPMEhDcZcXLFfFKshUHS3Ow9HL0=";
     # The zip extracts flat (launcher, jar, resources/, JRE tarball).
     stripRoot = false;
   };

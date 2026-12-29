@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.73.0";
+  version = "0.77.0";
 
   # tangency-labs/solidcraft — open-source parametric 3D CAD in pure Rust.
   # Release assets ship checksums in SHA256SUMS.txt (`nix hash convert
@@ -23,19 +23,19 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-40Jot+cxvRDiWM0Fnhe0GERrEShKuBk9HlKRSxKsBkc=";
+      hash = "sha256-sD9Xa22EDb8lsfT0lwd5dREM9LSne6eEBfXrX+brb6k=";
     };
     x86_64-linux = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-j0d/qPvTo8XUa/nn1lQyPWvVNaGUEgNNcP6e4DLX0TE=";
+      hash = "sha256-7JaA6zqinywE19kOi4gpAbohp3sCYQGr8oA7+dlHfDA=";
     };
     aarch64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-+tBvfQsBAopI55ZrOcIs6nyFtEcX+XQ7JD/POMD/pqU=";
+      hash = "sha256-pnNft6H77XEcYOyE37ButGV9VGvUGodzUrJdoG5i4/Y=";
     };
     x86_64-darwin = {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-${version}-macos-universal.dmg";
-      hash = "sha256-+tBvfQsBAopI55ZrOcIs6nyFtEcX+XQ7JD/POMD/pqU=";
+      hash = "sha256-pnNft6H77XEcYOyE37ButGV9VGvUGodzUrJdoG5i4/Y=";
     };
   };
 
@@ -43,11 +43,11 @@ let
   darwinCliSrcs = {
     aarch64-darwin = fetchurl {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-aarch64.zip";
-      hash = "sha256-gDWb5yGWMo1fBDlaE5BOIUHVL96OIQ8cPY095g59LNQ=";
+      hash = "sha256-h+P4gHNhM7zgxZUYA2VeaHgJyfWxnnkswZFPgmeqqYU=";
     };
     x86_64-darwin = fetchurl {
       url = "https://github.com/tangency-labs/solidcraft/releases/download/v${version}/solidcraft-cli-${version}-macos-x86_64.zip";
-      hash = "sha256-QyGDafLTKXgEOWeNN4Um4T/epVBaUGATKE/dKq8/u3w=";
+      hash = "sha256-Xp50Gwsr21VK+jgbCA6ZAQvZGocKOJXXLA88syAn73Q=";
     };
   };
 

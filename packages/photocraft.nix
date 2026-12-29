@@ -12,7 +12,7 @@
 }:
 
 let
-  version = "0.24.6";
+  version = "0.25.0";
 
   # storytold/photocraft — open-source photo editor in pure Rust.
   # Release assets ship a .sha256 sidecar in SHA256SUMS.txt / a GitHub
@@ -22,26 +22,26 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/storytold/photocraft/releases/download/v${version}/photocraft-${version}-linux-aarch64.tar.gz";
-      hash = "sha256-MpCZze4gqLt5ONgOgM8dGcC3C+G6NZ1lOq61mLrUTn8=";
+      hash = "sha256-B1O+ZevNjf8J3gHORJgjKxcjDoiSX3CUvNFunx+w154=";
     };
     x86_64-linux = {
       url = "https://github.com/storytold/photocraft/releases/download/v${version}/photocraft-${version}-linux-x86_64.tar.gz";
-      hash = "sha256-tP4llN8UgaPCQ0js+qsmEehZT3Vzc7cJdfWAJjWieFk=";
+      hash = "sha256-P6L9K9YbntdwOyp/q/f+N009vyMYOI/PMGBdB2OSA4w=";
     };
     aarch64-darwin = {
       url = "https://github.com/storytold/photocraft/releases/download/v${version}/photocraft-${version}-macos-universal.dmg";
-      hash = "sha256-JzdKNISTMABZJzysS49i3cLXMrlGuQvsQoIOtvgPIRc=";
+      hash = "sha256-0Sc2wSo6K4tmMUN8728DF9dFH3C56sFNLYLZX4/pPDc=";
     };
     x86_64-darwin = {
       url = "https://github.com/storytold/photocraft/releases/download/v${version}/photocraft-${version}-macos-universal.dmg";
-      hash = "sha256-JzdKNISTMABZJzysS49i3cLXMrlGuQvsQoIOtvgPIRc=";
+      hash = "sha256-0Sc2wSo6K4tmMUN8728DF9dFH3C56sFNLYLZX4/pPDc=";
     };
   };
 
   # The macOS CLI ships separately from the DMG.
   darwinCliSrc = fetchurl {
     url = "https://github.com/storytold/photocraft/releases/download/v${version}/photocraft-cli-${version}-macos-universal.zip";
-    hash = "sha256-VVDv7q5siZh0beZ4FqWtXTUKCsnbIEVvbadzgQ+/Uwo=";
+    hash = "sha256-McdGGqXhP5r4PPdKPtJ+VuNCgCLX4p+Opkk8dArYmXI=";
   };
 
   src = fetchurl sources.${stdenv.hostPlatform.system};
