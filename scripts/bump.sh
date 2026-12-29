@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bump a pinned binary package to its latest upstream release
 # (version + per-platform hashes in packages/<pkg>.nix).
-# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net]
+# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
 # With no package, bumps all of them (continues past individual failures
 # and reports them at the end).
 set -euo pipefail
@@ -15,7 +15,7 @@ curl() { command curl --retry 4 --retry-delay 5 --retry-all-errors "$@"; }
 
 if [ $# -eq 0 ]; then
   failed=""
-  for p in muse-code muse-acp photocraft pdfcraft solidcraft beads-rust knossos-net; do
+  for p in muse-code muse-acp photocraft pdfcraft solidcraft beads-rust knossos-net vpin-studio-client; do
     "$0" "$p" || failed="$failed $p"
   done
   if [ -n "$failed" ]; then
@@ -25,10 +25,10 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
-pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net]}"
+pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]}"
 nixfile="packages/${pkg}.nix"
 case "$pkg" in
-  muse-code|muse-acp|photocraft|pdfcraft|solidcraft|knossos-net) ;;
+  muse-code|muse-acp|photocraft|pdfcraft|solidcraft|knossos-net|vpin-studio-client) ;;
   beads-rust) nixfile="packages/beads_rust.nix" ;;
   *) echo "unknown package: $pkg" >&2; exit 1 ;;
 esac
@@ -128,6 +128,28 @@ for a in json.load(sys.stdin)["assets"]:
 else:
     sys.exit("missing Knossos.NET-x86_64.AppImage asset")
 ')"$'\n'
+    ;;
+  vpin-studio-client)
+    # Unlike the others, this one's `hash` is a fetchzip hash: the NAR hash
+    # of the *unpacked* tree, not the sha256 of the asset. The asset digest
+    # the API carries therefore can't be used, and the zip has to be
+    # unpacked to hash it. `--name source` matches fetchzip's default
+    # output name, so the prefetched path IS the one the later build wants
+    # and `just switch` reuses it instead of downloading again.
+    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/syd711/vpin-studio/releases/latest")"
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].lstrip("v"))')"
+    # Check the version here, before the download: the asset is ~290MB, and
+    # the shared check below would only spare us that on the next run. The
+    # duplicate message is the price of not fetching it every `just bump`.
+    if [ "$latest" = "$current" ]; then
+      echo "$pkg is already at the latest release ($current)"
+      exit 0
+    fi
+    # Upstream tags are bare ("6.3.0"), matching the url in the .nix file.
+    echo "$pkg: unpacking ~290MB asset to hash it (fetchzip hashes the tree)" >&2
+    hexes="$(nix store prefetch-file --json --unpack --hash-type sha256 --name source \
+      "https://github.com/syd711/vpin-studio/releases/download/${latest}/VPin-Studio-Client-linux-x64.zip" \
+      | python3 -c 'import json,sys; print(json.load(sys.stdin)["hash"])')"$'\n'
     ;;
 esac
 

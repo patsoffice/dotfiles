@@ -13,12 +13,14 @@
 # plugins top out at libavcodec.so.61). Other generations are dropped at
 # install time because their ancient libav sonames cannot be satisfied.
 #
-# To bump: read `tag_name` from
-#   https://api.github.com/repos/syd711/vpin-studio/releases/latest
-# then take the `digest` field of the `VPin-Studio-Client-linux-x64.zip`
-# asset (`nix hash convert --hash-algo sha256 --to sri <hex>`). If the
-# build reports a hash mismatch, upstream re-cut the asset after the
-# API read — adopt the hash Nix reports (it came from this URL).
+# To bump: `just bump vpin-studio-client`.
+#
+# Note for anyone bumping by hand: `hash` below is a fetchzip hash, i.e.
+# the NAR hash of the *unpacked* tree, so the `digest` GitHub's API
+# reports for the asset (a flat sha256 of the zip) will never match it.
+# Get it with
+#   nix store prefetch-file --json --unpack --name source <url>
+# which is what the bump script does.
 {
   lib,
   stdenv,
@@ -48,11 +50,11 @@
 
 let
   pname = "vpin-studio-client";
-  version = "5.7.3";
+  version = "6.3.0";
 
   src = fetchzip {
     url = "https://github.com/syd711/vpin-studio/releases/download/${version}/VPin-Studio-Client-linux-x64.zip";
-    hash = "sha256-Imlwl9m63jHYYFl2V9mYrRMGfJ0t8JkmTTtmGDSJ5mk=";
+    hash = "sha256-8cDoxmENSWhNQpLZC45oyJ46FPTbPiljSN1W3toV26A=";
     # The zip extracts flat (launcher, jar, resources/, JRE tarball).
     stripRoot = false;
   };
