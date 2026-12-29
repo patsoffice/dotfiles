@@ -14,6 +14,7 @@ set -euo pipefail
 # The one place the package list is written down: the usage text, the
 # no-argument loop, `--list` and `just outdated` all read it from here.
 PKGS=(
+  antigravity-cli
   muse-code
   muse-acp
   photocraft
@@ -123,6 +124,14 @@ case "$pkg" in
   muse-code)
     latest="$(curl -m 20 -fsSL https://api.meta.ai/muse-code/channels/muse-stable | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
     ;;
+  antigravity-cli)
+    repo="google-antigravity/antigravity-cli"
+    # Keep the whole release JSON: there is no SHA256SUMS asset, so every
+    # hash comes from a per-asset digest below.
+    rel="$(gh_release "$repo")"
+    # Tags here are bare ("1.6.5"), with no `v` to strip.
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])')"
+    ;;
   muse-acp)
     repo="BrokkAi/muse-acp"
     latest="$(gh_tag_version "$repo")"
@@ -191,6 +200,24 @@ for want in sys.argv[2:]:
         sys.exit("missing artifact for " + want)
 EOF
     )"
+    ;;
+  antigravity-cli)
+    # Order must match the `hash = ...` lines in the .nix file: linux
+    # aarch64, linux x86_64, then macOS aarch64 and x86_64. The Windows
+    # zips in the same release are ignored.
+    hexes=""
+    for a in agy_cli_linux_arm64.tar.gz agy_cli_linux_x64.tar.gz agy_cli_mac_arm64.tar.gz agy_cli_mac_x64.tar.gz; do
+      hexes+="$(printf '%s' "$rel" | python3 -c '
+import json, sys
+want = sys.argv[1]
+for a in json.load(sys.stdin)["assets"]:
+    if a["name"] == want:
+        print(a["digest"].removeprefix("sha256:"))
+        break
+else:
+    sys.exit("missing " + want)
+' "$a")"$'\n'
+    done
     ;;
   muse-acp)
     base="https://github.com/${repo}/releases/download/v${latest}"

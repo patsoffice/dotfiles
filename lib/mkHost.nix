@@ -67,6 +67,12 @@ let
     muse-code = final.callPackage ../packages/muse-code.nix { };
   };
 
+  # Overlay: exposes pkgs.antigravity-cli (Google's `agy` coding agent CLI)
+  # from its pre-built binary release
+  antigravityCliOverlay = final: prev: {
+    antigravity-cli = final.callPackage ../packages/antigravity-cli.nix { };
+  };
+
   # Overlay: exposes pkgs.muse-acp (ACP adapter bridging `muse` into Zed /
   # JetBrains) from its pre-built binary release
   museAcpOverlay = final: prev: {
@@ -156,6 +162,7 @@ let
     beadsOverlay
     museCodeOverlay
     museAcpOverlay
+    antigravityCliOverlay
     agentMemoryOverlay
     (craftOverlay system)
     ultimarcOverlay

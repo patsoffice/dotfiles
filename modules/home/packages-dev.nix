@@ -82,6 +82,7 @@
     ++ [
       # ── LLM Tools ──────────────────────────────────────────────────────
       agent-memory # per-repo Basic Memory store shared by muse + claude
+      antigravity-cli # Google's terminal coding agent (`agy`)
       muse-acp # ACP adapter bridging `muse` into Zed/JetBrains
       muse-code # Meta's terminal coding agent (`muse`)
       sak

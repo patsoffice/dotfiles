@@ -84,6 +84,7 @@
     pkg:
     builtins.elem (lib.getName pkg) [
       "1password"
+      "antigravity-cli"
       "brother-udev-rule-type1"
       "brscan4"
       "brscan4-etc-files"
