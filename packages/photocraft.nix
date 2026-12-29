@@ -85,6 +85,16 @@ stdenv.mkDerivation (
         ''
           install -Dm755 bin/photocraft $out/bin/photocraft
           install -Dm755 bin/photocraft-cli $out/bin/photocraft-cli
+          # Upstream ships a full desktop-integration tree next to the
+          # binaries: the .desktop entry, hicolor icons, MIME packages,
+          # AppStream metadata, nine man pages and bash/zsh/fish
+          # completions for the CLI. Dropping it meant PhotoCraft never
+          # appeared in the application launcher (fuzzel and friends list
+          # share/applications from XDG_DATA_DIRS) and never registered as
+          # a handler for PSD/ORA/Krita and the other formats it opens.
+          # Exec=photocraft is a bare name resolved against PATH, so the
+          # entry needs no patching. ~1.3MB.
+          cp -a share $out/
         '';
 
     # winit dlopens libwayland-client at runtime (likewise xkbcommon for

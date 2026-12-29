@@ -101,6 +101,21 @@ stdenv.mkDerivation (
         ''
           install -Dm755 bin/solidcraft $out/bin/solidcraft
           install -Dm755 bin/solidcraft-cli $out/bin/solidcraft-cli
+          # Upstream ships the desktop entries, hicolor icons (app *and*
+          # per-mimetype), MIME packages and AppStream metadata next to
+          # the binaries. Dropping them meant SolidCraft never appeared in
+          # the application launcher (fuzzel and friends list
+          # share/applications from XDG_DATA_DIRS) and never registered as
+          # a handler for its own part/assembly/drawing files or for
+          # STEP/IGES/STL/3MF.
+          #
+          # Two entries land here. The visible one opens files; the
+          # workshop-links one is NoDisplay=true upstream and only
+          # registers the solidcraft:// scheme handler behind a Workshop
+          # page's "Open in SolidCraft" button, so copying both adds no
+          # duplicate launcher item. Exec=solidcraft is a bare name
+          # resolved against PATH, so neither needs patching. ~1.4MB.
+          cp -a share $out/
         '';
 
     # winit dlopens libwayland-client at runtime (likewise xkbcommon for

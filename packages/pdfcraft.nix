@@ -85,6 +85,15 @@ stdenv.mkDerivation (
         ''
           install -Dm755 bin/pdfcraft $out/bin/pdfcraft
           install -Dm755 bin/pdfcraft-cli $out/bin/pdfcraft-cli
+          # Upstream ships more than docs here, so this tree is not
+          # optional: besides the .desktop entry, hicolor icons, MIME
+          # packages and AppStream metadata, share/pdfcraft/models holds
+          # the text-detection and text-recognition ONNX models the OCR
+          # path loads at runtime (~12MB of the ~13MB total). Installing
+          # only bin/ left PdfCraft out of the application launcher and
+          # shipped it without its OCR models. Exec=pdfcraft is a bare
+          # name resolved against PATH, so the entry needs no patching.
+          cp -a share $out/
         '';
 
     # winit dlopens libwayland-client at runtime (likewise xkbcommon for
