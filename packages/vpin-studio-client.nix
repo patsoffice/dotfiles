@@ -62,7 +62,13 @@ let
   # The default ffmpeg may be newer than any bundled JavaFX plugin
   # generation (which top out at libavcodec.so.61, i.e. ffmpeg 7.x), so
   # prefer the older major when nixpkgs still ships it.
-  mediaFfmpeg = if ffmpeg_7 != null then ffmpeg_7 else ffmpeg;
+  #
+  # Take the `lib` output explicitly: ffmpeg's *default* output is `bin`,
+  # which holds only ffmpeg/ffplay/ffprobe and no lib/ at all. Using the
+  # package directly here pointed the plugin match below at a directory
+  # that does not exist, and left autoPatchelf without the libavcodec
+  # soname the kept plugin needs.
+  mediaFfmpeg = lib.getLib (if ffmpeg_7 != null then ffmpeg_7 else ffmpeg);
 
   # Direct NEEDED entries observed via `ldd` on the bundled JRE
   # (libjvm resolves through the java launcher itself).
@@ -131,23 +137,46 @@ stdenv.mkDerivation {
     # JavaFX ships one media plugin per ffmpeg generation. Keep the one
     # matching system ffmpeg so table video previews work; drop the rest
     # (their NEEDED entries reference ffmpeg sonames nixpkgs cannot
-    # provide, which would fail autoPatchelf). Without any match, media
-    # previews stay unavailable but the client UI is unaffected.
-    pluginMajor=$(ls "${mediaFfmpeg}/lib"/libavcodec.so.* 2>/dev/null | grep -o '[0-9][0-9]*$' | head -n 1 || true)
+    # provide, which would fail autoPatchelf).
+    #
+    # Read the major off the SONAME symlinks (libavcodec.so.<major>) with
+    # digit-only globs rather than globbing libavcodec.so.* and taking
+    # trailing digits: that also matched the fully-versioned
+    # libavcodec.so.61.19.101, whose trailing component is the patch
+    # level, and depended on `ls` ordering to pick the right line.
+    ffmpegLibDir="${mediaFfmpeg}/lib"
+    pluginMajor=""
+    for so in "$ffmpegLibDir"/libavcodec.so.[0-9] "$ffmpegLibDir"/libavcodec.so.[0-9][0-9]; do
+      pluginMajor=''${so##*.}
+    done
+    # Fail loudly rather than carrying on with an empty or bogus major.
+    # stdenv sets `shopt -s nullglob`, so a glob that matches nothing
+    # disappears from the command line entirely: the previous `ls ... |
+    # grep` form then ran `ls` with no arguments, listed the build
+    # directory, and picked "64" out of the unpacked JRE's
+    # `zulu...-linux_x64` name — matching no plugin, so every one was
+    # deleted and media previews silently stopped working.
+    if [ -z "$pluginMajor" ]; then
+      echo "vpin-studio-client: no libavcodec soname under $ffmpegLibDir" >&2
+      ls -la "$ffmpegLibDir" >&2 || true
+      exit 1
+    fi
     echo "vpin-studio-client: system ffmpeg libavcodec major: $pluginMajor" >&2
-    if [ -n "$pluginMajor" ]; then
-      # Match the filename only: the JRE dirname is part of the full
-      # path and could itself contain the major as a substring.
-      for p in "$jreDir"/lib/libavplugin-*.so; do
-        base=$(basename "$p")
-        case "$base" in
-          *"$pluginMajor"*) ;;
-          *) rm -f "$p" ;;
-        esac
-      done
-    else
-      echo "vpin-studio-client: no system ffmpeg match; dropping media plugins" >&2
-      rm -f "$jreDir"/lib/libavplugin-*.so
+    # Match the filename only: the JRE dirname is part of the full
+    # path and could itself contain the major as a substring.
+    kept=0
+    for p in "$jreDir"/lib/libavplugin-*.so; do
+      base=$(basename "$p")
+      case "$base" in
+        *"$pluginMajor"*) kept=$((kept + 1)) ;;
+        *) rm -f "$p" ;;
+      esac
+    done
+    echo "vpin-studio-client: kept $kept media plugin(s) for ffmpeg $pluginMajor" >&2
+    if [ "$kept" -eq 0 ]; then
+      echo "vpin-studio-client: no bundled plugin matches ffmpeg $pluginMajor;" >&2
+      echo "  media previews will be unavailable. Bundled plugins were:" >&2
+      ls "$jreDir"/lib 2>/dev/null | grep libavplugin || true
     fi
     cp -a "$jreDir" $appDir/jre
 
