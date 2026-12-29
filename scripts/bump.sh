@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Bump a pinned binary package to its latest upstream release
 # (version + per-platform hashes in packages/<pkg>.nix).
-# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
+# Usage: scripts/bump.sh [muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
 # With no package, bumps all of them (continues past individual failures
 # and reports them at the end).
 set -euo pipefail
@@ -15,7 +15,7 @@ curl() { command curl --retry 4 --retry-delay 5 --retry-all-errors "$@"; }
 
 if [ $# -eq 0 ]; then
   failed=""
-  for p in muse-code muse-acp photocraft pdfcraft solidcraft beads-rust knossos-net vpin-studio-client; do
+  for p in muse-code muse-acp photocraft pdfcraft artcraft solidcraft beads-rust knossos-net vpin-studio-client; do
     "$0" "$p" || failed="$failed $p"
   done
   if [ -n "$failed" ]; then
@@ -25,10 +25,10 @@ if [ $# -eq 0 ]; then
   exit 0
 fi
 
-pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]}"
+pkg="${1:?usage: bump.sh [muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]}"
 nixfile="packages/${pkg}.nix"
 case "$pkg" in
-  muse-code|muse-acp|photocraft|pdfcraft|solidcraft|knossos-net|vpin-studio-client) ;;
+  muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|knossos-net|vpin-studio-client) ;;
   beads-rust) nixfile="packages/beads_rust.nix" ;;
   *) echo "unknown package: $pkg" >&2; exit 1 ;;
 esac
@@ -86,6 +86,39 @@ EOF
       # below, not a bare grep failure.
       hexes+="$(printf '%s' "$sums" | grep -F " $a" | head -1 | awk '{print $1}' || true)"$'\n'
     done
+    ;;
+  artcraft)
+    repo="storytold/artcraft"
+    rel="$(curl -m 20 -fsSL "https://api.github.com/repos/${repo}/releases/latest")"
+    # Tags here are "artcraft-v0.41.1", not the bare "v0.41.1" the other
+    # storytold projects use.
+    latest="$(printf '%s' "$rel" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"].removeprefix("artcraft-").lstrip("v"))')"
+    sums="$(curl -m 30 -fsSL "https://github.com/${repo}/releases/download/artcraft-v${latest}/SHA256SUMS.txt")"
+    # Order must match the `hash = ...` lines in the .nix file: the two
+    # Linux tarballs, then the shared universal DMG twice (one entry per
+    # darwin arch). There is no separate CLI asset.
+    #
+    # Exact field match rather than `grep -F " $a"`: every asset here also
+    # ships a detached `.asc`, whose line contains the asset name as a
+    # substring, so a substring match would depend on line order.
+    hexes=""
+    for a in "artcraft-{VER}-linux-aarch64.tar.gz" "artcraft-{VER}-linux-x86_64.tar.gz"; do
+      a="${a//\{VER\}/$latest}"
+      hexes+="$(printf '%s' "$sums" | awk -v f="$a" '$2 == f { print $1; exit }')"$'\n'
+    done
+    # SHA256SUMS.txt covers the Linux assets only, so the DMG's hash comes
+    # from the GitHub API's per-asset digest (as for knossos-net).
+    dmg="$(printf '%s' "$rel" | python3 -c '
+import json, sys
+want = sys.argv[1]
+for a in json.load(sys.stdin)["assets"]:
+    if a["name"] == want:
+        print(a["digest"].removeprefix("sha256:"))
+        break
+else:
+    sys.exit("missing " + want)
+' "ArtCraft_${latest}_universal.dmg")"
+    hexes+="$dmg"$'\n'"$dmg"$'\n'
     ;;
   solidcraft)
     repo="tangency-labs/solidcraft"

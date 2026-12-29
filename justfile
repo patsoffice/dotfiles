@@ -62,7 +62,7 @@ gc:
 
 # Bump a pinned binary package to its latest upstream release
 # (version + per-platform hashes in packages/<pkg>.nix).
-# Usage: just bump [muse-code|muse-acp|photocraft|pdfcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
+# Usage: just bump [muse-code|muse-acp|photocraft|pdfcraft|artcraft|solidcraft|beads-rust|knossos-net|vpin-studio-client]
 # With no package, bumps all of them. vpin-studio-client downloads a ~290MB
 # asset when (and only when) it is actually behind; see packages/vpin-studio-client.nix.
 bump pkg="":

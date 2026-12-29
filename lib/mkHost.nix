@@ -80,7 +80,8 @@ let
   };
 
   # Overlay: exposes pkgs.photocraft / pkgs.pdfcraft (storytold's Rust
-  # photo and PDF editors) and pkgs.solidcraft (Tangency Labs' Rust
+  # photo and PDF editors), pkgs.artcraft (storytold's Tauri-based art
+  # and video launcher) and pkgs.solidcraft (Tangency Labs' Rust
   # parametric CAD) from their pre-built binary releases. Linux
   # gets the tarballs; macOS gets the signed universal DMGs plus the
   # separately shipped CLIs (see packages/photocraft.nix).
@@ -95,6 +96,7 @@ let
       ]
     then
       {
+        artcraft = final.callPackage ../packages/artcraft.nix { };
         photocraft = final.callPackage ../packages/photocraft.nix { };
         pdfcraft = final.callPackage ../packages/pdfcraft.nix { };
         solidcraft = final.callPackage ../packages/solidcraft.nix { };

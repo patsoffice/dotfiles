@@ -85,6 +85,7 @@
     # 1Password GUI is installed system-wide via programs._1password-gui in
     # modules/nixos/workstation.nix (needed for its polkit unlock action), so
     # it's intentionally not listed here.
+    artcraft
     blender
     brave
     freecad

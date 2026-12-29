@@ -6,11 +6,12 @@
   ];
 
   # ── Applications ─────────────────────────────────────────────────────
-  # PhotoCraft/PdfCraft/SolidCraft come from the craft overlay in
+  # ArtCraft/PhotoCraft/PdfCraft/SolidCraft come from the craft overlay in
   # lib/mkHost.nix (upstream DMGs, like the Linux tarballs in
   # packages-linux-gui.nix); home-manager copies their .apps into
   # ~/Applications.
   home.packages = with pkgs; [
+    artcraft
     pdfcraft
     photocraft
     solidcraft
