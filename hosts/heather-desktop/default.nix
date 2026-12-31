@@ -46,6 +46,26 @@
     qemu = {
       swtpm.enable = true; # TPM 2.0 emulation (Windows 11 compat)
     };
+    # Ask the guest to shut down on host shutdown, rather than the module
+    # default of "suspend". Suspend means libvirt-guests runs `managedsave`,
+    # which libvirt refuses for any domain holding assigned PCI devices
+    # ("domain has assigned non-USB host devices") — and heather-pc holds
+    # three: the 3060, its HDMI audio function and the USB controller. The
+    # state of real hardware cannot be serialised, so this is a permanent
+    # restriction, not a transient failure. libvirt's suspend_guest() has no
+    # fallback when the save fails: it reports the error and returns, leaving
+    # the guest running until the host kills QEMU underneath it, which is an
+    # unclean power-off for Windows on every single reboot. "shutdown" sends
+    # an ACPI shutdown request instead and waits shutdownTimeout (300s) for
+    # the guest to go down on its own.
+    #
+    # Note this leaves no way to freeze and resume the VM across a host
+    # reboot; `virsh suspend` only pauses vCPUs with memory still in host
+    # RAM, so it does not survive either. The guest-side equivalent is
+    # hibernation — `virsh dompmsuspend heather-pc --target disk`, or
+    # `shutdown /h` inside Windows — which writes the guest's own
+    # hiberfil.sys and so sidesteps the hostdev restriction entirely.
+    onShutdown = "shutdown";
   };
 
   # Default virsh/virt-manager to the system daemon (root-managed VMs)
