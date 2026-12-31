@@ -184,6 +184,23 @@
 
   services.flatpak.enable = true;
 
+  # Flatpak works out the sandbox timezone in flatpak_get_timezone(): it reads
+  # the first-level target of /etc/localtime and keeps it only when that string
+  # starts with $TZDIR (default /usr/share/zoneinfo), otherwise it reads
+  # /etc/timezone, and failing both returns "UTC". On NixOS the first test can
+  # never pass — /etc/localtime points at /etc/zoneinfo/<zone> while TZDIR,
+  # which niri.service sets for everything in the graphical session, names a
+  # tzdata store path — and NixOS ships no /etc/timezone, so every Flatpak got
+  # UTC: inside the sandbox /etc/localtime became a symlink to zoneinfo/UTC and
+  # /etc/timezone read "UTC". That is what made BlueBubbles stamp messages in
+  # UTC. Writing /etc/timezone satisfies the second test regardless of how the
+  # app was launched, which an in-sandbox TZ override would not: BlueBubbles
+  # bundles flutter_timezone, whose Linux plugin reads /etc/timezone and
+  # ignores TZ. Upstream: nixpkgs#238386, flatpak/flatpak#3338.
+  environment.etc."timezone" = lib.mkIf (config.time.timeZone != null) {
+    text = "${config.time.timeZone}\n";
+  };
+
   # Run the UDisks2 daemon so `udisksctl` (in the core package set) can mount
   # removable media without root; the CLI is just a client and does nothing
   # without the daemon's D-Bus service.
