@@ -127,6 +127,7 @@
     simple-scan # scanner backend is in modules/nixos/workstation.nix
     unityhub # nixpkgs ships Unity Hub only; Unity editor installs through it
     vesktop
+    wezterm # Linux only: macOS uses iTerm2 (Homebrew cask)
 
     # ── Clipboard ─────────────────────────────────────────────────────
     xclip

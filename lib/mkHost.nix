@@ -221,7 +221,6 @@ let
   # Additional home modules for workstation classes (macOS + Linux)
   workstationHomeModules = [
     ../modules/home/packages-dev.nix
-    ../modules/home/wezterm.nix
     ../modules/home/zed.nix
     ../modules/home/agents.nix
   ];
@@ -230,6 +229,7 @@ let
   linuxGuiHomeModules = [
     ../modules/home/packages-linux-gui.nix
     ../modules/home/ghostty.nix
+    ../modules/home/wezterm.nix
     ../modules/home/syncthing.nix
   ];
 

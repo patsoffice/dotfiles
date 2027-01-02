@@ -7,10 +7,6 @@
 {
   lib,
   mame,
-  SDL2,
-  SDL2_ttf,
-  sdl3,
-  sdl3-ttf,
 }:
 
 let
@@ -27,13 +23,8 @@ in
 mame.overrideAttrs (old: {
   pname = "mame-nodelog";
 
-  # Same SDL3 swap as mameOverlay in lib/mkHost.nix, kept in step on purpose:
-  # this build is only useful if it is the stock one plus the logging.
-  buildInputs = (builtins.filter (p: p != SDL2 && p != SDL2_ttf) old.buildInputs) ++ [
-    sdl3
-    sdl3-ttf
-  ];
-  makeFlags = old.makeFlags ++ [ "OSD=sdl3" ];
+  # Nothing else is overridden: this build is only useful if it is the stock
+  # one plus the logging. nixpkgs' mame already builds the SDL3 OSD.
 
   # Placed after the last node it reads, inside the jump task, so each row holds
   # that step's values. --replace-fail so a source change breaks the build

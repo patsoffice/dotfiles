@@ -17,9 +17,6 @@
     ]
     ++ [
 
-      # ── Terminals ─────────────────────────────────────────────────────
-      wezterm
-
       # ── Development — Go ───────────────────────────────────────────────
       delve
       go
@@ -74,9 +71,13 @@
       texliveSmall
 
       # ── Emulators ──────────────────────────────────────────────────────
-      mame
     ]
     ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
+      # Linux-only for now: mame 0.289 is uncached on aarch64-darwin and
+      # fails to build there (newer clang's -Wunused-but-set-global under
+      # MAME's -Werror, in src/mame/apollo/apollo.cpp). Re-add to Darwin
+      # once nixpkgs ships a fix and cache.nixos.org has a build.
+      mame
       igir # ROM collection manager; Linux-only upstream
     ]
     ++ [
