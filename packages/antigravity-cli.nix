@@ -7,7 +7,7 @@
 }:
 
 let
-  version = "1.6.5";
+  version = "1.6.7";
 
   # google-antigravity/antigravity-cli — Google's agentic coding CLI, the
   # terminal counterpart to the Antigravity IDE. Upstream ships one
@@ -27,19 +27,19 @@ let
   sources = {
     aarch64-linux = {
       url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/agy_cli_linux_arm64.tar.gz";
-      hash = "sha256-1uj2GDmjpKb6noHCwmIdygKUkXPx+mvFZ2+JuLZavXc=";
+      hash = "sha256-ZOa0oRs1Hmuae90XdjZxzA7Ru0mkOcLQOV1gV5gbEgA=";
     };
     x86_64-linux = {
       url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/agy_cli_linux_x64.tar.gz";
-      hash = "sha256-MI8ZIeMUjmvQo0FMAzsuEx7KUwAWxjO7OgKDx8LVEws=";
+      hash = "sha256-W5d2FAAcy5RjdTuJBzx4rSo4yx8o9BFRL58XZOjX9Zc=";
     };
     aarch64-darwin = {
       url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/agy_cli_mac_arm64.tar.gz";
-      hash = "sha256-+QukNUryKQPOsJ+h/xNO2j7JZhNRCn/dZTkVUNccUx4=";
+      hash = "sha256-tz7IfqFo3uqDPJA0lN+w22tcv4wGEflSXMqr1gTYAbg=";
     };
     x86_64-darwin = {
       url = "https://github.com/google-antigravity/antigravity-cli/releases/download/${version}/agy_cli_mac_x64.tar.gz";
-      hash = "sha256-ASmEaByBJkB6HuOqFJmyX74Y5WSqeqjnUFROky5YikU=";
+      hash = "sha256-s4Sc6dtTCgGR2oxf9sSkxY4qMbsf42MdujrxB6xMjdU=";
     };
   };
 
