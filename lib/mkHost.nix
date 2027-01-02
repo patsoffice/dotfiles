@@ -33,18 +33,6 @@ let
     sak = sak.packages.${system}.default;
   };
 
-  # Overlay: skip pipx's test suite.
-  # A newer `packaging` release changed the canonical form of PEP 508
-  # direct-reference specifiers ("black @ url" instead of "black@ url"),
-  # which breaks hardcoded string assertions in pipx 1.8.0's tests. The
-  # built program is unaffected; only checkPhase fails. Remove once the
-  # pipx package's tests are fixed upstream.
-  pipxOverlay = final: prev: {
-    pipx = prev.pipx.overridePythonAttrs (_: {
-      doCheck = false;
-    });
-  };
-
   # Overlay: skip atuin's test suite.
   # Atuin 18.23.0's e2e tests drive a daemon, a PTY proxy, and live shells
   # over Unix sockets and fail in the Nix sandbox: `e2e_capture` times out
@@ -192,7 +180,6 @@ let
     (stableOverlay system)
     (chevronOverlay system)
     (sakOverlay system)
-    pipxOverlay
     atuinOverlay
     beadsOverlay
     museCodeOverlay

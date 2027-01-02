@@ -17,44 +17,8 @@
     ]
     ++ [
 
-      # ── Development — Go ───────────────────────────────────────────────
-      delve
-      go
-      gofumpt
-      golangci-lint
-      gopls
-
-      # ── Development — Rust (skipped on Darwin; managed by rustup) ──────
-    ]
-    ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
-      cargo
-      clippy
-      rust-analyzer
-      rustc
-      rustfmt
-    ]
-    ++ [
-      # ── Development — Python ───────────────────────────────────────────
-      pipx
-      pyright
-      ruff
-      uv
-    ]
-    ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
-      # Linux has no system Python; macOS ships one.
-      python3
-    ]
-    ++ [
-
-      # ── Development — C/C++ ────────────────────────────────────────────
-      clang-tools # includes clang-format
-      cmake
-
       # ── Development — Nix ───────────────────────────────────────────────
       nil # Nix language server (wired into Zed via settings.json)
-
-      # ── Development — Infra ─────────────────────────────────────────────
-      talosctl
 
       # ── Development — Other ────────────────────────────────────────────
       hyperfine
@@ -86,7 +50,14 @@
       antigravity-cli # Google's terminal coding agent (`agy`)
       muse-acp # ACP adapter bridging `muse` into Zed/JetBrains
       muse-code # Meta's terminal coding agent (`muse`)
+      # Two of sak's domains shell out to a vendor CLI, so those CLIs have to
+      # be on PATH or the domain fails at runtime: `sak talos` drives talosctl
+      # and `sak k8s` drives kubectl. talosctl lives here, next to its only
+      # consumer, rather than in a section of its own. kubectl is already in
+      # packages-core.nix, where it stands on its own merits — listing it
+      # again here would just duplicate the entry.
       sak
+      talosctl
 
       # ── Misc ───────────────────────────────────────────────────────────
       asciinema
