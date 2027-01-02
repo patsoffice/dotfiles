@@ -14,6 +14,11 @@
     ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
       vscode
       zed-editor
+
+      # ── Development — Python ───────────────────────────────────────────
+      # Linux has no system Python; macOS ships one. scripts/bump.sh and
+      # scripts/outdated.sh (`just bump`, `bump-check`, `outdated`) need it.
+      python3
     ]
     ++ [
 
